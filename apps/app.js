@@ -1,6 +1,5 @@
 (() => {
   'use strict';
-  const rows = [...document.querySelectorAll('.project')];
   const search = document.querySelector('#search');
   const filters = [...document.querySelectorAll('[data-filter]')];
   const count = document.querySelector('#result-count');
@@ -9,7 +8,7 @@
   const apply = () => {
     const query = search.value.trim().toLocaleLowerCase('de');
     let visible = 0;
-    for (const row of rows) {
+    for (const row of document.querySelectorAll('.project')) {
       const matchesCategory = category === 'all' || row.dataset.category.split(' ').includes(category);
       const matchesQuery = !query || row.dataset.search.toLocaleLowerCase('de').includes(query);
       row.hidden = !(matchesCategory && matchesQuery);
@@ -19,6 +18,7 @@
     empty.hidden = visible > 0;
   };
   search.addEventListener('input', apply);
+  document.addEventListener('project-register-ready', apply);
   for (const button of filters) button.addEventListener('click', () => {
     category = button.dataset.filter;
     for (const option of filters) option.setAttribute('aria-pressed', String(option === button));

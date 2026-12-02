@@ -10,6 +10,7 @@
   <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
+  <script type="module" src="download-register-view.mjs"></script>
 </head>
 <body>
   <div class="ambient" aria-hidden="true"></div>
@@ -34,7 +35,7 @@
     </section>
     <section class="catalog wrap" id="downloads" aria-labelledby="catalog-title">
       <div class="catalog-head"><div><p class="eyebrow">DIE SAMMLUNG</p><h2 id="catalog-title">Direkt zum Download.</h2></div><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="App suchen" aria-label="Apps durchsuchen"><kbd>⌘ K</kbd></label></div>
-      <div class="catalog-tools"><div class="filters" role="group" aria-label="Projekte filtern"><button type="button" data-filter="all" aria-pressed="true">Alle</button><button type="button" data-filter="controller" aria-pressed="false">Controller</button><button type="button" data-filter="training" aria-pressed="false">Training</button></div><span id="result-count" aria-live="polite">3 Projekte</span></div>
+      <div class="catalog-tools"><div class="filters" role="group" aria-label="Projekte filtern"><button type="button" data-filter="all" aria-pressed="true">Alle</button><button type="button" data-filter="controller" aria-pressed="false">Controller</button><button type="button" data-filter="training" aria-pressed="false">Training</button><button type="button" data-filter="creative" aria-pressed="false">Kreativ</button></div><span id="result-count" aria-live="polite">3 Projekte</span></div>
       <div class="projects">
         <article class="project" data-category="controller training" data-search="shift mywhoosh click v1 v2 shanwan gamepad bluetooth schalten">
           <div class="project-index">01</div>
@@ -59,7 +60,7 @@
     </section>
     <section class="notes wrap" aria-labelledby="notes-title">
       <div><p class="eyebrow">VOR DEM ERSTEN START</p><h2 id="notes-title">Eigene Projekte.<br>Offen entwickelt.</h2></div>
-      <div class="notes-copy"><p>Die Downloads sind mit einem Apple-Entwicklerzertifikat signiert, aber noch nicht von Apple notarisiert. macOS kann den ersten Start deshalb blockieren. Prüfe die Herkunft und folge bei Bedarf Apples Anleitung.</p><a class="text-link" href="https://support.apple.com/102445" target="_blank" rel="noopener">Apples Hinweise zum Öffnen ↗</a><p>Beta bedeutet: Protokoll- und Buildprüfungen ersetzen keine Prüfung mit jedem echten Gerät. Die jeweiligen Releases nennen Funktionen, Tests und bekannte Grenzen.</p></div>
+      <div class="notes-copy"><p>Signatur und Kompatibilität stehen beim jeweiligen Download. Lokal signierte Builds wurden für den Mac gebaut und sind noch nicht von Apple notarisiert.</p><a class="text-link" href="https://support.apple.com/102445" target="_blank" rel="noopener">Apples Hinweise zum Öffnen ↗</a><p>Die Releases nennen Funktionen, Tests und bekannte Grenzen.</p></div>
     </section>
   </main>
   <footer class="wrap"><a href="/">Joshua Forster</a><span>Code &amp; Apps · 2026</span><button id="motion-toggle" type="button" aria-pressed="true">Animationen an</button><a href="/datenschutz.html">Datenschutz</a></footer>
