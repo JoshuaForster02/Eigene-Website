@@ -3,12 +3,15 @@
   const search = document.querySelector('#search');
   const filters = [...document.querySelectorAll('[data-filter]')];
   const count = document.querySelector('#result-count');
+  const total = document.querySelector('#catalog-total');
   const empty = document.querySelector('#empty-state');
   let category = 'all';
   const apply = () => {
     const query = search.value.trim().toLocaleLowerCase('de');
     let visible = 0;
-    for (const row of document.querySelectorAll('.project')) {
+    const rows = document.querySelectorAll('.project');
+    if (total) total.textContent = `${rows.length} ${rows.length === 1 ? 'App' : 'Apps'}`;
+    for (const row of rows) {
       const matchesCategory = category === 'all' || row.dataset.category.split(' ').includes(category);
       const matchesQuery = !query || row.dataset.search.toLocaleLowerCase('de').includes(query);
       row.hidden = !(matchesCategory && matchesQuery);
