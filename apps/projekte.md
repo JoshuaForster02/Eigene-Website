@@ -43,10 +43,10 @@ Dieses Register ist die gemeinsame Quelle für diese Website und den Downloadber
     {
       "id": "piano",
       "title": "Piano",
-      "description": "Klavier geführt üben. Einzeltöne lokal per Mikrofon erkennen, Akkorde und Pedal per MIDI üben.",
-      "version": "1.2",
+      "description": "Klavier mit hervorgehobenen Tasten, Fokusmodus und automatischer Abschnittswiederholung üben. Einzeltöne per Mikrofon, Akkorde und Pedal per MIDI.",
+      "version": "1.3",
       "platform": "macOS 14+ · Apple Silicon · lokal signiert",
-      "download": "https://github.com/JoshuaForster02/Eigene-Website/releases/download/desktop-2026-12-02/Piano-Mac.zip",
+      "download": "https://github.com/JoshuaForster02/Eigene-Website/releases/download/piano-v1.3/Piano-Mac-1.3.zip",
       "published": true
     }
   ]
