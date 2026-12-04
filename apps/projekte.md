@@ -43,10 +43,10 @@ Dieses Register ist die gemeinsame Quelle für diese Website und den Downloadber
     {
       "id": "piano",
       "title": "Piano",
-      "description": "Klavier mit hervorgehobenen Tasten, Fokusmodus und automatischer Abschnittswiederholung üben. Einzeltöne per Mikrofon, Akkorde und Pedal per MIDI.",
-      "version": "1.3",
+      "description": "Eine Tagesmelodie spielen, Tasten passend zum Stück vergrößern und schwierige Takte gezielt wiederholen. Einzeltöne per Mikrofon, Akkorde und Pedal per MIDI.",
+      "version": "1.4",
       "platform": "macOS 14+ · Apple Silicon · lokal signiert",
-      "download": "https://github.com/JoshuaForster02/Eigene-Website/releases/download/piano-v1.3/Piano-Mac-1.3.zip",
+      "download": "https://github.com/JoshuaForster02/Eigene-Website/releases/download/piano-v1.4/Piano-Mac-1.4.zip",
       "published": true
     }
   ]
