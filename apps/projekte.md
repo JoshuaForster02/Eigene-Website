@@ -13,7 +13,7 @@ Dieses Register ist die gemeinsame Quelle für diese Website und den Downloadber
       "platform": "iOS 17+ · nur registrierte Geräte · OTA in Safari",
       "category": "training",
       "label": "Auf iPhone installieren ↓",
-      "manifest": "https://joshuaforster.de/apps/aeon-ios-manifest.plist",
+      "manifest": "https://joshuaforster.de/apps/aeon-ios-manifest.xml",
       "download": "https://github.com/JoshuaForster02/Eigene-Website/releases/download/aeon-ios-2026-12-06/Aeon.ipa",
       "published": true
     },

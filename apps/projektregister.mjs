@@ -32,7 +32,7 @@ function otaUrl(input) {
   try {
     const url = new URL(input);
     if (url.protocol !== 'https:' || url.host !== 'joshuaforster.de' || url.username || url.password || url.search || url.hash) return '';
-    return /\.plist$/i.test(url.pathname) ? `itms-services://?action=download-manifest&url=${encodeURIComponent(url.href)}` : '';
+    return /\.(?:plist|xml)$/i.test(url.pathname) ? `itms-services://?action=download-manifest&url=${encodeURIComponent(url.href)}` : '';
   } catch { return ''; }
 }
 
