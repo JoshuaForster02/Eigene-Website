@@ -28,6 +28,14 @@
         for (var i = 0; i < s.n.length; i++) for (var j = i + 1; j < s.n.length; j++) { var a = s.n[i], b = s.n[j], d = Math.hypot(a.x - b.x, a.y - b.y);
           if (d < 90) { var f = (Math.sin(t * 3 + i) + 1) / 2; g.strokeStyle = 'rgba(160,130,255,' + (1 - d / 90) * (.3 + f * .5) + ')'; g.lineWidth = 1; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); } }
         s.n.forEach(function (a, i) { g.fillStyle = i % 5 ? '#c9b8ff' : '#ffd36a'; g.beginPath(); g.arc(a.x, a.y, i % 5 ? 2.2 : 3.5, 0, TAU); g.fill(); }); } },
+    klamm: { init: function () { return {}; }, step: function (g, s, dt, t, w, h) { g.clearRect(0, 0, w, h);
+      var vx = w * .5, vy = h * .38; g.lineWidth = 1.5;
+      for (var i = 0; i < 9; i++) { var z = ((i / 9 + t * .35) % 1), k = 1 - z, sp = 14 + k * k * w * .55, y = vy + k * k * h * .62;
+        g.strokeStyle = 'rgba(190,205,220,' + (.08 + k * .35) + ')'; g.beginPath(); g.moveTo(vx - sp, y); g.lineTo(vx - sp - 10 - k * 30, y - 18 - k * 60); g.moveTo(vx + sp, y); g.lineTo(vx + sp + 10 + k * 30, y - 18 - k * 60); g.stroke();
+        if (i % 3 === 0) { g.strokeStyle = 'rgba(243,168,59,' + (.25 + k * .6) + ')'; g.beginPath(); g.arc(vx, y - k * 26, 6 + k * 26, 0, TAU); g.stroke(); } }
+      var bx = vx + Math.sin(t * 1.3) * w * .08, by = h * .72, b = Math.sin(t * 1.3) * .3; g.save(); g.translate(bx, by); g.rotate(-b);
+      g.fillStyle = '#eef2f5'; g.beginPath(); g.moveTo(0, -7); g.lineTo(24, 4); g.lineTo(0, 1); g.lineTo(-24, 4); g.closePath(); g.fill();
+      g.fillStyle = '#9fe6ff'; g.shadowColor = '#9fe6ff'; g.shadowBlur = 10; g.beginPath(); g.arc(-22, 4, 3, 0, TAU); g.arc(22, 4, 3, 0, TAU); g.fill(); g.restore(); g.shadowBlur = 0; } },
     sonnensystem: { init: function () { return {}; }, step: function (g, s, dt, t, w, h) { g.clearRect(0, 0, w, h);
       var cx = w * .62, cy = h * .45, gr = g.createRadialGradient(cx, cy, 0, cx, cy, 30); gr.addColorStop(0, '#fff3b0'); gr.addColorStop(1, 'rgba(255,170,40,0)');
       g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, 30, 0, TAU); g.fill();
