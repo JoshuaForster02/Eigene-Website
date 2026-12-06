@@ -9,7 +9,7 @@ function text(tag, value, className) {
 
 function addRelease(container, release) {
   const article = text('article', '', 'project project--registered');
-  article.dataset.category = 'creative';
+  article.dataset.category = release.category || 'creative';
   article.dataset.search = `${release.title} ${release.description} ${release.platform}`;
   const title = text('div', '', 'project-title');
   title.append(text('h3', release.title));
@@ -22,10 +22,20 @@ function addRelease(container, release) {
     description.append(meta);
   }
   const actions = text('div', '', 'project-actions');
-  const download = text('a', 'Für Mac laden ↓', 'download');
-  download.href = release.download;
-  download.setAttribute('aria-label', `${release.title} herunterladen`);
-  actions.append(download);
+  if (release.ota) {
+    const install = text('a', release.label || 'In Safari installieren ↓', 'download');
+    install.href = release.ota;
+    install.setAttribute('aria-label', `${release.title} direkt installieren`);
+    actions.append(install);
+    const ipa = text('a', 'IPA laden ↗', 'source');
+    ipa.href = release.download;
+    actions.append(ipa);
+  } else {
+    const download = text('a', release.label || 'Für Mac laden ↓', 'download');
+    download.href = release.download;
+    download.setAttribute('aria-label', `${release.title} herunterladen`);
+    actions.append(download);
+  }
   const spacer = text('span', '', 'project-index');
   spacer.setAttribute('aria-hidden', 'true');
   const preview = text('div', release.title.slice(0, 1), 'project-icon');

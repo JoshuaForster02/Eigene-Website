@@ -28,6 +28,14 @@ function downloadUrl(input) {
   } catch { return ''; }
 }
 
+function otaUrl(input) {
+  try {
+    const url = new URL(input);
+    if (url.protocol !== 'https:' || url.host !== 'joshuaforster.de' || url.username || url.password || url.search || url.hash) return '';
+    return /\.plist$/i.test(url.pathname) ? `itms-services://?action=download-manifest&url=${encodeURIComponent(url.href)}` : '';
+  } catch { return ''; }
+}
+
 export function publicReleases(markdown) {
   const entries = parseBlock(markdown)?.apps;
   if (!Array.isArray(entries)) return [];
@@ -35,9 +43,12 @@ export function publicReleases(markdown) {
   return entries.slice(0, 100).flatMap(entry => {
     const id = clean(entry?.id, 63), title = clean(entry?.title, 100);
     const description = clean(entry?.description, 360), download = downloadUrl(entry?.download);
+    const ota = otaUrl(entry?.manifest);
+    const category = clean(entry?.category, 60) || 'creative';
+    const label = clean(entry?.label, 40);
     if (!idPattern.test(id) || seen.has(id) || !title || !description || !download || entry.published !== true) return [];
     seen.add(id);
-    return [{id, title, description, download, version: clean(entry.version, 40),
+    return [{id, title, description, download, ota, label, category, version: clean(entry.version, 40),
       platform: clean(entry.platform, 90), type: 'download', aliases: [id]}];
   });
 }
