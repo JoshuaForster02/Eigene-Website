@@ -13,7 +13,7 @@ Dieses Register ist die gemeinsame Quelle für diese Website und den Downloadber
       "platform": "iOS 17+ · registriertes iPhone · Tailscale · OTA in Safari",
       "category": "training",
       "label": "Auf iPhone installieren ↓",
-      "manifest": "https://joshuaforster.de/apps/aeon-ios-manifest.xml",
+      "manifest": "https://joshuaforster.de/apps/aeon-ios-manifest-11.261206.1326.xml",
       "download": "https://joshuas-macbook-pro.tail248ab.ts.net:10000/Aeon.ipa",
       "published": true
     },
