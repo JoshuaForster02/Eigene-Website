@@ -109,7 +109,7 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
 <div id="bigmap" class="ov off"><div class="mapwrap glass"><canvas id="bm"></canvas><button class="tog" id="bmZoom" style="position:absolute;left:18px;top:18px">Region</button><button class="ib" id="bmClose" aria-label="Karte schließen">✕</button></div></div>
 
 <style>
-#hud{position:fixed;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s;z-index:5}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s;z-index:7}
 #hud.on{opacity:1;visibility:visible;transition:opacity .4s}
 #xp{position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.08)}#xp i{display:block;height:100%;width:0;background:var(--a)}
 .tl{position:absolute;left:calc(12px + var(--sl));top:calc(10px + var(--st));padding:9px 14px 10px;max-width:min(300px,36vw)}
@@ -205,11 +205,11 @@ body.touch.fly #touch{display:block}
 .stk.act em{display:none}
 .tb{position:absolute;right:calc(18px + var(--sr));width:60px;height:60px;border-radius:50%;pointer-events:auto;font-size:12px;font-weight:650;z-index:2;border:1.5px solid rgba(255,255,255,.4);background:rgba(10,12,14,.28);color:var(--t)}
 .tb.on{background:rgba(255,255,255,.88);color:#111}
-#boost{top:max(32%,166px);border-color:var(--a);color:var(--a);background:rgba(243,168,59,.12)}#boost.on{background:var(--a);color:#16120b}
-#msl{top:calc(max(32%,166px) + 70px)}
-#flrB{top:calc(max(32%,166px) + 62px);right:calc(92px + var(--sr));width:54px;height:54px;font-size:11px}
-#nukeB{top:max(32%,166px);right:calc(92px + var(--sr));width:54px;height:54px;font-size:11px;border-color:#ff5a3a;color:#ff7a5a}
-#fire{top:calc(max(32%,166px) + 140px);width:70px;height:70px;right:calc(13px + var(--sr))}
+#boost{top:max(32%,188px);border-color:var(--a);color:var(--a);background:rgba(243,168,59,.12)}#boost.on{background:var(--a);color:#16120b}
+#msl{top:calc(max(32%,188px) + 70px)}
+#flrB{top:calc(max(32%,188px) + 62px);right:calc(92px + var(--sr));width:54px;height:54px;font-size:11px}
+#nukeB{top:max(32%,188px);right:calc(92px + var(--sr));width:54px;height:54px;font-size:11px;border-color:#ff5a3a;color:#ff7a5a}
+#fire{top:calc(max(32%,188px) + 140px);width:70px;height:70px;right:calc(13px + var(--sr))}
 body.race #fire,body.race #msl,body.race #nukeB,body.race #stat,body.race #cross{display:none!important}
 </style>
 <div id="touch">
@@ -238,12 +238,12 @@ body.race #fire,body.race #msl,body.race #nukeB,body.race #stat,body.race #cross
 .stgh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px;font-size:13px}.stgh span{color:var(--m);font-size:12px;white-space:nowrap}
 .row2{display:flex;gap:8px;align-items:center;margin-top:6px}.row2 .seg{flex:1}
 .cnt{display:flex;align-items:center;gap:6px}.cnt button{width:36px;height:36px;border-radius:10px;border:1px solid var(--l);background:rgba(255,255,255,.06);font-weight:700}.cnt span{min-width:26px;text-align:center;font-weight:650}
-#rhud{position:fixed;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s;z-index:5}#rhud.on{opacity:1;visibility:visible;transition:opacity .4s}
+#rhud{position:fixed;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s;z-index:7}#rhud.on{opacity:1;visibility:visible;transition:opacity .4s}
 #rhud .tl{max-width:min(320px,40vw)}#rHint{font-size:12px;color:var(--m);margin-top:3px}
 #rhud .tc{gap:12px}
 #rbot{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sb));display:flex;gap:14px;align-items:center;padding:8px 14px;font-size:11px;color:var(--m)}
 #rbot b{color:var(--t);font-size:13px}#rbot .s{display:grid;gap:4px;width:70px}#rFuel i{background:var(--a)}
-.rbtns{position:absolute;right:calc(14px + var(--sr));top:22%;display:grid;gap:8px;pointer-events:auto}
+.rbtns{position:absolute;right:calc(14px + var(--sr));top:calc(64px + var(--st));display:grid;gap:8px;pointer-events:auto}
 .rbtns button{height:46px;min-width:86px;padding:0 12px;border-radius:14px;border:1px solid var(--l);background:var(--g);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font-size:12px;font-weight:650}
 #rStage{border-color:var(--a);color:var(--a)}
 body.rocket #fire,body.rocket #msl,body.rocket #nukeB,body.rocket #flrB,body.rocket #boost{display:none!important}
@@ -1206,7 +1206,7 @@ let gpPrev=[];
 function gather(dt){
  const tg={thr:(K.KeyW?1:0)-(K.KeyS?1:0),yaw:(K.KeyD?1:0)-(K.KeyA?1:0),pitch:(K.ArrowUp?1:0)-(K.ArrowDown?1:0),roll:(K.ArrowRight?1:0)-(K.ArrowLeft?1:0)};
  for(const k in kax){const d=tg[k]-kax[k];kax[k]+=clamp(d,-dt*3.5,dt*3.5)}
- const o={thr:kax.thr+(-stL.y),yaw:kax.yaw+stL.x,pitch:kax.pitch+(-stR.y),roll:kax.roll+stR.x,boost:!!(K.ShiftLeft||K.ShiftRight||boostT),fire:!!(K.Space||K.KeyJ||fireT||mouseFire),msl:!!(K.KeyF||K.KeyK||mslT)};
+ const tz=v=>Math.abs(v)<.12?0:(v-Math.sign(v)*.12)/.88;const o={thr:kax.thr+tz(-stL.y),yaw:kax.yaw+tz(stL.x),pitch:kax.pitch+tz(-stR.y),roll:kax.roll+tz(stR.x),boost:!!(K.ShiftLeft||K.ShiftRight||boostT),fire:!!(K.Space||K.KeyJ||fireT||mouseFire),msl:!!(K.KeyF||K.KeyK||mslT)};
  const gps=navigator.getGamepads?navigator.getGamepads():[];const gp=[...gps].find(g=>g&&g.connected);
  if(gp){const a=gp.axes,b=gp.buttons,pv=i=>b[i]?b[i].value:0;o.yaw+=dz(a[0]||0);o.thr+=-dz(a[1]||0);o.roll+=dz(a[2]||0);o.pitch+=-dz(a[3]||0);
   o.boost=o.boost||pv(6)>.3||pv(0)>.5;o.fire=o.fire||pv(7)>.3;o.msl=o.msl||pv(5)>.5||pv(1)>.5;
@@ -1379,9 +1379,9 @@ $('space').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 function launchPad(){initAudio();resumeAC();clearEnemies();COMBAT=false;race=false;cur=null;for(const g of gates)g.m.visible=false;if(RK)scene.remove(RK.g);
  const m=rkMesh(save.rocket);scene.add(m.g);RK={...m,d:save.rocket,si:0,pos:new V3(BASE.x,BASE.y+.5,BASE.z),vel:new V3(),q:new Q(),w:new V3(),thr:0,sas:'auto',tq:new Q(),landed:true,t:0,chute:false,dep:false,skin:0,ok:false,done:false,reachedOrbit:false,ap:0,pe:0,h:0,mis:spMi,warp:1,heat:0,east:new V3(1,0,0),cap:save.rocket.pay==='cap'};
  S_.g.visible=false;state='rocket';$('space').classList.add('off');hudEl.classList.remove('on');$('rhud').classList.add('on');document.body.classList.add('fly','rocket');stL.home();stR.home();rkCam=0;
- cp.set(BASE.x+BASE.n.x*90,BASE.y+30,BASE.z+BASE.n.z*90);toast(SPM[spMi].t+' · Schub hoch (W), Leertaste = Stufe',2600)}
+ cp.set(BASE.x+BASE.n.x*90,BASE.y+30,BASE.z+BASE.n.z*90);RK.cd=5;RK.cdLast=6;const tw=stageStats(save.rocket)[0].twr;toast(tw<1.05?'Achtung: Start-TWR '+tw.toFixed(2)+' · zu schwer, mehr Triebwerke in Stufe 1':SPM[spMi].t+' · Start in 5 s',2400)}
 function rkMass(){let m=PAY[RK.d.pay].m;for(let i=RK.si;i<RK.stages.length;i++)m+=RK.stages[i].dry+RK.stages[i].prop;return m}
-function rkStage(){if(RK.si<RK.stages.length){const s=RK.stages[RK.si];RK.g.updateMatrixWorld();s.g.applyMatrix4(RK.g.matrixWorld);RK.g.remove(s.g);scene.add(s.g);s.plume.visible=false;
+function rkStage(){if(RK.landed||RK.cd>0){toast('Stufentrennung erst im Flug',1000);return}if(RK.si<RK.stages.length){const s=RK.stages[RK.si];RK.g.updateMatrixWorld();s.g.applyMatrix4(RK.g.matrixWorld);RK.g.remove(s.g);scene.add(s.g);s.plume.visible=false;
   DEB.push({g:s.g,v:RK.vel.clone().addScaledVector(_ax.set(0,1,0).applyQuaternion(RK.q),-4),w:new V3((Math.random()-.5)*.6,(Math.random()-.5)*.3,(Math.random()-.5)*.6),life:40});RK.si++;
   noiseHit('highpass',2500,600,.4,.3);thud(18);toast(RK.si<RK.stages.length?'Stufe '+(RK.si+1)+' aktiv':RK.cap?'Kapsel frei':'Nutzlast frei',1200);return}
  if((RK.d.pay==='nuke'||RK.d.pay==='nukepa')&&!RK.dep){RK.dep=true;const pg=RK.pg;RK.g.updateMatrixWorld();pg.applyMatrix4(RK.g.matrixWorld);RK.g.remove(pg);scene.add(pg);DEB.push({g:pg,v:RK.vel.clone(),w:new V3(0,0,0),life:1e9,nuke:true});RK.camT=pg;toast('Sprengkopf getrennt',1400);return}
@@ -1448,7 +1448,7 @@ function rHud(dt){const R=RK;if(R)drawRadar(dt);if(!R||++rhf%3)return;const sp=R
  $('rDv').textContent=Math.round(dvl)+' m/s';$('rTwr').textContent=st?(R.T>0?R.T:st.E.T*st.n)/(rkMass()*9.81)>0?((st.E.T*st.n*(lerp(st.E.ispV,st.E.ispS,Math.min(rhoAt(Math.max(R.h,0))/1.225,1))/st.E.ispV))/(rkMass()*9.81)).toFixed(2):'–':'–';
  $('rThr').firstChild.style.width=(R.thr*100)+'%';$('rFuel').firstChild.style.width=(st?st.prop/st.TK.p*100:0)+'%';$('rStg').textContent=st?'Stufe '+(R.si+1)+'/'+R.stages.length:(R.cap?'Kapsel':'Nutzlast');
  $('rSas').textContent={auto:R.icbm?'Lenkung':'Auto-Aufstieg',pro:'Prograd',retro:'Retrograd',hold:'Halten'}[R.sas];$('rWarp').textContent=R.warp+'×';$('rMis').textContent=SPM[R.mis].t;
- $('rHint').textContent=R.done?(R.ok?'Erfolg':''):R.landed?'Schub hoch (W) zum Abheben':R.h<40000&&!R.reachedOrbit?(R.ap>42000?'Apoapsis erreicht: Schub weg, bis zur Apoapsis gleiten, dann horizontal zünden':'Weiter steigen, Apoapsis auf über 45 km bringen'):R.reachedOrbit&&R.mis===4?'Retrograd zünden, bis Periapsis unter 20 km fällt':R.reachedOrbit&&R.mis===2?'Nutzlast aussetzen mit Leertaste/Stufe':'Zeitraffer möglich, wenn kein Schub';
+ $('rHint').textContent=R.done?(R.ok?'Erfolg':''):R.cd>0?'Start in '+Math.ceil(R.cd)+' s · danach Schub per linkem Stick bzw. W/S':R.landed?'Schub hoch zum Abheben (linker Stick hoch, W oder Vollgas)':R.h<40000&&!R.reachedOrbit?(R.ap>42000?'Apoapsis erreicht: Schub weg, bis zur Apoapsis gleiten, dann horizontal zünden':'Weiter steigen, Apoapsis auf über 45 km bringen'):R.reachedOrbit&&R.mis===4?'Retrograd zünden, bis Periapsis unter 20 km fällt':R.reachedOrbit&&R.mis===2?'Nutzlast aussetzen mit Leertaste/Stufe':'Zeitraffer möglich, wenn kein Schub';
  if(R.icbm){const dd=R.ip?R.ip.distanceTo(R.tgt):null;$('rStg').textContent=(R.phase||'')+' · Ziel '+R.tgtInfo.n;$('rHint').textContent=R.cd>0?'Start in '+Math.ceil(R.cd)+' s':(dd!=null?'Vorhersage: '+(dd<2000?Math.round(dd)+' m':(dd/1000).toFixed(1)+' km')+' Abweichung':'')+(R.tti?' · Einschlag in '+Math.round(R.tti)+' s':'')+' · Entfernung '+(R.launchP.distanceTo(R.tgt)/1000).toFixed(0)+' km'}
  else if(R.tgt&&!R.done&&!R.landed&&R.vel.length()>50){const ip=predictImpact();if(ip){const d=Math.hypot(ip.x-R.tgt.x,ip.z-R.tgt.z),dd=Math.hypot(R.tgt.x-R.pos.x,R.tgt.z-R.pos.z)-Math.hypot(ip.x-R.pos.x,ip.z-R.pos.z);$('rHint').textContent='Einschlag-Vorhersage: '+(d/1000).toFixed(1)+' km '+(dd>0?'vor':'hinter')+' dem Ziel'+(d<1500?' · Treffer, Schub aus':'')}}
  $('rQ').textContent=R.h<30000?'q '+(R.q2/1000).toFixed(1)+' kPa':(R.skin>.3?'Hitze '+Math.round(20+1500*R.skin)+' °C':'')}
