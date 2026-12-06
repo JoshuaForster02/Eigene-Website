@@ -9,12 +9,12 @@ Dieses Register ist die gemeinsame Quelle für diese Website und den Downloadber
       "id": "aeon-ios",
       "title": "AEON (Josh, iPhone)",
       "description": "Persönlicher iPhone-Build für Joshuas registriertes Gerät: automatische Serverwahl, Apple-Watch-Workouts mit Pulszonen, HealthKit-Sync und aktuelles Tages-Dashboard.",
-      "version": "3.1 · Build 9.261206.1206",
-      "platform": "iOS 17+ · nur registrierte Geräte · OTA in Safari",
+      "version": "3.3 · Build 11.261206.1326",
+      "platform": "iOS 17+ · registriertes iPhone · Tailscale · OTA in Safari",
       "category": "training",
       "label": "Auf iPhone installieren ↓",
       "manifest": "https://joshuaforster.de/apps/aeon-ios-manifest.xml",
-      "download": "https://github.com/JoshuaForster02/Eigene-Website/releases/download/aeon-ios-2026-12-06/Aeon.ipa",
+      "download": "https://joshuas-macbook-pro.tail248ab.ts.net:10000/Aeon.ipa",
       "published": true
     },
     {
