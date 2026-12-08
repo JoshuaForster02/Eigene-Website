@@ -7,14 +7,14 @@ Dieses Register ist die gemeinsame Quelle für diese Website und den Downloadber
   "apps": [
     {
       "id": "aeon-ios",
-      "title": "AEON (Josh, iPhone)",
-      "description": "Persönlicher iPhone-Build für Joshuas registriertes Gerät: automatische Serverwahl, Apple-Watch-Workouts mit Pulszonen, HealthKit-Sync und aktuelles Tages-Dashboard.",
-      "version": "3.3 · Build 12.261206.1429",
-      "platform": "iOS 17+ · registriertes iPhone · Tailscale · OTA in Safari",
+      "title": "AEON (iPhone)",
+      "description": "Aktuelle iPhone-App inkl. automatischer Serverwahl (Mac vor Raspberry Pi), Apple-Watch-Workouts mit Pulszonen, HealthKit-Sync und neuem Tages-Hero.",
+      "version": "9.261206",
+      "platform": "iOS 17+ · iPhone · OTA in Safari",
       "category": "training",
       "label": "Auf iPhone installieren ↓",
-      "manifest": "https://joshuaforster.de/apps/aeon-ios-manifest-12.261206.1429.xml",
-      "download": "https://joshuas-macbook-pro.tail248ab.ts.net:10000/Aeon.ipa",
+      "manifest": "https://joshuaforster.de/apps/aeon-ios-manifest.plist",
+      "download": "https://github.com/JoshuaForster02/Eigene-Website/releases/download/release-2026-12-06/Aeon-iOS.ipa",
       "published": true
     },
     {
@@ -71,11 +71,11 @@ Dieses Register ist die gemeinsame Quelle für diese Website und den Downloadber
     {
       "id": "kamera",
       "title": "Kamera",
-      "description": "Sony-SD sichern, nur Medien löschen (LUTs & Settings behalten), Einstellungs-Tab und Social-Video-Export (H.264/HEVC).",
-      "version": "0.3.0",
+      "description": "Creator-Studio für Sony & DJI Neo 2: Editorial-Cinema-Design, Motion Design (2.39:1, Vignette, 35mm Grain, Titel-Animation), Social-Presets, eigene Look-Presets, B-Roll-Organisation mit Markern, Musik-Overlay & automatisches Sekundär-Backup auf Raspberry Pi HDD.",
+      "version": "0.4.0",
       "platform": "macOS 14+ · Apple Silicon · lokal signiert",
       "category": "creative",
-      "download": "https://github.com/JoshuaForster02/Eigene-Website/releases/download/release-2026-12-06/Kamera-Mac-0.3.zip",
+      "download": "https://github.com/JoshuaForster02/Eigene-Website/releases/download/kamera-v0.4/Kamera-Mac-0.4.zip",
       "published": true
     },
     {
