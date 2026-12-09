@@ -236,6 +236,7 @@ body.race #fire,body.race #msl,body.race #nukeB,body.race #stat,body.race #cross
       <div class="warp-entry-kicker">KLAMM SPACE PROGRAM</div>
       <h3>Ein Schiff. Das ganze All.</h3>
       <p>Steuere die Kestrel selbst, lade den Warp-Kern und fliege zu Mond, Mars, Europa und Saturn.</p>
+      <a href="./mondstation/" style="display:inline-block;margin:12px 0;color:#a9d9ff;font-weight:700">Mondstation erkunden ↗</a>
       <div id="warpProgress" class="warp-progress">0 von 4 Zielen besucht</div>
       <button id="warpGo" class="pri">Warp-Schiff starten <span aria-hidden="true">↗</span></button>
     </section>
@@ -262,7 +263,7 @@ body.race #fire,body.race #msl,body.race #nukeB,body.race #stat,body.race #cross
       <button data-wkey="KeyW" aria-label="Schub erhöhen">SCHUB</button>
       <button data-wkey="ArrowDown" aria-label="Nase senken">↓</button>
     </div>
-    <button id="warpJump" class="warp-jump" data-warp-action="jump"><span class="warp-jump-icon">✦</span><span>WARPSPRUNG<small>SPACE / SPRUNG</small></span></button>
+    <button id="warpJump" class="warp-jump" data-warp-action="jump"><span class="warp-jump-icon">✦</span><span><span id="warpJumpLabel">WARPSPRUNG</span><small>LEERTASTE</small></span></button>
   </div>
   <button class="warp-exit" data-warp-action="exit">Zur Raumfahrt <span aria-hidden="true">↗</span></button>
 </div>
@@ -1216,14 +1217,13 @@ function updDefense(dt){if(!COMBAT)return;defT-=dt;
 
 /* ---------- Input ---------- */
 const K={};
-addEventListener('keydown',e=>{if(e.repeat)return;K[e.code]=true;
+addEventListener('keydown',e=>{if(state==='warp'){warpKeydown(e);return}if(e.repeat)return;K[e.code]=true;
  if(state==='map'&&(e.code==='KeyN'||e.code==='Escape')){closeMap();return}
- if(state==='warp'){if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Space')toggleWarpDrive();else if(e.code==='Escape')endWarp();return}
  if(state!=='fly'&&state!=='pause')return;
  if(e.code==='KeyC')cycleCam();else if(e.code==='KeyM')cycleMode();else if(e.code==='KeyN')openMap();else if(e.code==='KeyG'&&state==='fly'&&COMBAT&&ship.alive)fireNuke();else if(e.code==='KeyX'&&state==='fly'&&ship.alive)fireFlares();else if(e.code==='KeyR'&&state==='fly'&&race)respawn();else if(e.code==='Escape'||e.code==='KeyP')state==='fly'?pause():resume();
  if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()});
-addEventListener('keyup',e=>{K[e.code]=false});
-addEventListener('blur',()=>{for(const k in K)K[k]=false;if(state==='fly')pause()});
+addEventListener('keyup',e=>{K[e.code]=false;if(state==='warp')warpKeyboard.delete(e.code)});
+addEventListener('blur',()=>{for(const k in K)K[k]=false;if(state==='warp')resetWarpInput();if(state==='fly')pause()});
 const kax={thr:0,yaw:0,pitch:0,roll:0};
 function mkStick(zone,el){const s={id:null,x:0,y:0,ox:0,oy:0};const knob=el.querySelector('i');
  const home=()=>{const r=zone.getBoundingClientRect();el.style.left=(r.left+r.width*(zone.id==='zl'?.3:.5))+'px';el.style.top=(r.top+r.height*.62)+'px'};
@@ -1514,18 +1514,75 @@ function makeWarpEnvironment(){
  const markers=[];for(const d of WARP_DESTS){const marker=new THREE.Group(),planetMat=new THREE.MeshStandardMaterial({color:d.color,emissive:d.color,emissiveIntensity:.32,roughness:.78,metalness:.04});marker.add(new THREE.Mesh(new THREE.SphereGeometry(d.size,24,16),planetMat));const halo=new THREE.Mesh(new THREE.TorusGeometry(d.size*1.3,Math.max(500,d.size*.018),8,48),new THREE.MeshBasicMaterial({color:d.color,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));halo.rotation.x=.45;marker.add(halo);if(d.rings){const saturnRing=new THREE.Mesh(new THREE.TorusGeometry(d.size*1.75,d.size*.22,8,64),new THREE.MeshBasicMaterial({color:0xdcc89e,transparent:true,opacity:.68,side:THREE.DoubleSide}));saturnRing.rotation.x=.22;marker.add(saturnRing)}marker.position.copy(warpTarget(markers.length));markers.push(marker);root.add(marker)}
  return{root,ship,streak,bubble,ring,markers}
 }
+const warpKeys=new Set(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+const warpKeyboard=new Set(),warpPointers=new Map();
+const warpControl=key=>warpKeyboard.has(key)||[...warpPointers.values()].some(p=>p.key===key);
+function resetWarpInput(){
+ warpKeyboard.clear();
+ const captures=[...warpPointers];warpPointers.clear();
+ for(const [id,p] of captures){
+  p.button.classList.remove('pressed');
+  try{if(p.button.hasPointerCapture?.(id))p.button.releasePointerCapture(id)}catch(_){}
+ }
+}
+function warpKeydown(e){
+ if(e.code==='Escape'){if(!e.repeat){e.preventDefault();endWarp()}return}
+ if(e.code==='Space'){
+  if(e.target?.closest?.('button,a,input,select,textarea,[contenteditable="true"],[role="button"]'))return;
+  e.preventDefault();if(!e.repeat)toggleWarpDrive();return
+ }
+ if(warpKeys.has(e.code)&&!e.target?.closest?.('input,select,textarea,[contenteditable="true"]')){
+  e.preventDefault();if(!e.repeat&&WF&&!WF.warping)warpKeyboard.add(e.code)
+ }
+}
+function releaseWarpPointer(e){
+ const p=warpPointers.get(e.pointerId);if(!p)return;
+ warpPointers.delete(e.pointerId);
+ if(![...warpPointers.values()].some(q=>q.button===p.button))p.button.classList.remove('pressed');
+}
 function updateWarpEntry(){const visited=Number(save.warpVisits||0),n=WARP_DESTS.reduce((a,_,i)=>a+((visited&(1<<i))?1:0),0);$('warpProgress').textContent=`${n} von ${WARP_DESTS.length} Zielen besucht · Warp-Flüge speichern XP und Schrott`;}
-function startWarp(){if(!WARP_ENV)WARP_ENV=makeWarpEnvironment();WF={pos:new V3(BASE.x,PL.C.y+PL.R+46000,BASE.z),vel:new V3(),yaw:0,pitch:.01,roll:0,throttle:.32,charge:.72,warping:false,destIndex:0,spaceHeld:false};WARP_ENV.markers.forEach((m,i)=>m.position.copy(warpTarget(i)));scene.add(WARP_ENV.root);S_.g.visible=false;$('space').classList.add('off');$('warpHud').classList.remove('off');hudEl.classList.remove('on');document.body.classList.remove('fly','rocket');document.body.classList.add('warp');state='warp';acc=0;warpCam(0);warpHudUpdate()}
-function endWarp(){if(!WF)return;scene.remove(WARP_ENV.root);WF=null;S_.g.visible=true;$('warpHud').classList.add('off');$('space').classList.remove('off');document.body.classList.remove('warp');state='space';updateWarpEntry()}
-function toggleWarpDrive(){if(!WF)return;if(WF.warping){WF.warping=false;WF.vel.multiplyScalar(.12);toast('Warp abgebrochen · Triebwerk übernimmt',1500);return}if(WF.charge<.48){toast('Warp-Kern noch nicht geladen · halte W für Schub',1700);return}WF.warping=true;WF.vel.set(0,0,0);toast('Warp-Kern aktiv · Kurs auf '+WARP_DESTS[WF.destIndex].name,1500)}
-function warpArrive(){const i=WF.destIndex,d=WARP_DESTS[i],mask=1<<i,first=!(Number(save.warpVisits||0)&mask);WF.warping=false;WF.vel.set(0,0,0);WF.charge=Math.max(WF.charge,.22);const dir=warpTarget(i).sub(WF.pos).normalize();WF.pos.copy(warpTarget(i)).addScaledVector(dir,-d.size*2.8);if(first){save.warpVisits=(Number(save.warpVisits||0)|mask);save.xp=(save.xp||0)+d.xp;save.scrap=(save.scrap||0)+d.scrap;persist();toast(`${d.name} erreicht · +${d.xp} XP · +${d.scrap} Schrott`,2600)}else toast(`${d.name} erreicht`,1600);updateWarpEntry()}
-function warpStep(dt){if(!WF)return;const yaw=(K.KeyD?1:0)-(K.KeyA?1:0),pitch=(K.ArrowUp?1:0)-(K.ArrowDown?1:0),roll=(K.ArrowRight?1:0)-(K.ArrowLeft?1:0);if(!WF.warping){WF.yaw+=yaw*dt*.72;WF.pitch=clamp(WF.pitch+pitch*dt*.58,-.82,.82);WF.roll=lerp(WF.roll,roll*.5,1-Math.exp(-dt*3));WF.throttle=clamp(WF.throttle+((K.KeyW?1:0)-(K.KeyS?1:0))*dt*.48,0,1);const f=warpForward();WF.vel.addScaledVector(f,WF.throttle*2200*dt);WF.vel.multiplyScalar(Math.exp(-.025*dt));if(WF.vel.length()>9000)WF.vel.setLength(9000);WF.pos.addScaledVector(WF.vel,dt);const radial=WF.pos.clone().sub(PL.C);if(radial.length()<PL.R+9000){radial.setLength(PL.R+9000);WF.pos.copy(PL.C).add(radial);WF.vel.set(0,0,0)}WF.charge=clamp(WF.charge+dt*(WF.vel.length()>900?.045:.014),0,1)}else{const target=warpTarget(WF.destIndex),delta=target.clone().sub(WF.pos),dist=delta.length(),dir=delta.normalize();WF.yaw=Math.atan2(dir.x,-dir.z);WF.pitch=Math.asin(clamp(dir.y,-1,1));WF.pos.addScaledVector(dir,Math.min(dist,190000*dt));WF.vel.copy(dir).multiplyScalar(190000);WF.charge=Math.max(0,WF.charge-dt*.022);if(dist<=WARP_DESTS[WF.destIndex].size*.55+7000)warpArrive();else if(WF.charge<=0)WF.warping=false}
+function startWarp(){if(!WARP_ENV)WARP_ENV=makeWarpEnvironment();resetWarpInput();for(const k in K)K[k]=false;WF={pos:new V3(BASE.x,PL.C.y+PL.R+46000,BASE.z),vel:new V3(),yaw:0,pitch:.01,roll:0,throttle:.32,charge:.72,warping:false,destIndex:0,arrived:null};WARP_ENV.markers.forEach((m,i)=>m.position.copy(warpTarget(i)));scene.add(WARP_ENV.root);S_.g.visible=false;$('space').classList.add('off');$('warpHud').classList.remove('off');hudEl.classList.remove('on');document.body.classList.remove('fly','rocket');document.body.classList.add('warp');state='warp';acc=0;warpHudFrame=0;warpCam(0);warpHudUpdate(true)}
+function endWarp(){if(!WF)return;resetWarpInput();for(const k in K)K[k]=false;scene.remove(WARP_ENV.root);WF=null;S_.g.visible=true;$('warpHud').classList.add('off');$('space').classList.remove('off');document.body.classList.remove('warp');state='space';updateWarpEntry();$('warpGo').focus({preventScroll:true})}
+function toggleWarpDrive(){if(!WF)return;if(WF.warping){WF.warping=false;if(WF.vel.length()>9000)WF.vel.setLength(9000);WF.vel.multiplyScalar(.12);toast('Warp abgebrochen · Triebwerk übernimmt',1500);warpHudUpdate(true);return}if(WF.charge<.48){toast('Warp-Kern noch nicht geladen · halte W für Schub',1700);return}resetWarpInput();WF.arrived=null;WF.warping=true;WF.vel.set(0,0,0);toast('Warp-Kern aktiv · Kurs auf '+WARP_DESTS[WF.destIndex].name,1500);warpHudUpdate(true)}
+function warpArrive(dir){const i=WF.destIndex,d=WARP_DESTS[i],mask=1<<i,first=!(Number(save.warpVisits||0)&mask);WF.warping=false;WF.arrived=i;WF.throttle=0;WF.vel.set(0,0,0);WF.charge=Math.max(WF.charge,.22);WF.pos.copy(warpTarget(i)).addScaledVector(dir,-warpStandOff(d));if(first){save.warpVisits=(Number(save.warpVisits||0)|mask);save.xp=(save.xp||0)+d.xp;save.scrap=(save.scrap||0)+d.scrap;persist();toast(`${d.name} erreicht · +${d.xp} XP · +${d.scrap} Schrott`,2600)}else toast(`${d.name} erreicht`,1600);updateWarpEntry();warpHudUpdate(true)}
+function warpStandOff(d){return d.size*2.8}
+function advanceWarp(dt){
+ const d=WARP_DESTS[WF.destIndex],delta=warpTarget(WF.destIndex).sub(WF.pos),dist=delta.length();
+ const dir=dist>0?delta.multiplyScalar(1/dist):warpForward(),travel=Math.min(dt,WF.charge/.022),hop=190000*travel;
+ WF.yaw=Math.atan2(dir.x,-dir.z);WF.pitch=Math.asin(clamp(dir.y,-1,1));
+ if(dist-warpStandOff(d)<=hop){
+  WF.charge=Math.max(0,WF.charge-Math.max(0,dist-warpStandOff(d))/190000*.022);
+  warpArrive(dir);return;
+ }
+ WF.pos.addScaledVector(dir,hop);WF.vel.copy(dir).multiplyScalar(190000);
+ WF.charge=Math.max(0,WF.charge-travel*.022);
+ if(WF.charge<=0){
+  WF.warping=false;WF.vel.setLength(9000);
+  toast('Warp-Kern entladen · Triebwerk übernimmt',1500);warpHudUpdate(true);
+ }
+}
+function warpStep(dt){if(!WF)return;const yaw=(warpControl('KeyD')?1:0)-(warpControl('KeyA')?1:0),pitch=(warpControl('ArrowUp')?1:0)-(warpControl('ArrowDown')?1:0),roll=(warpControl('ArrowRight')?1:0)-(warpControl('ArrowLeft')?1:0);if(!WF.warping){WF.yaw+=yaw*dt*.72;WF.pitch=clamp(WF.pitch+pitch*dt*.58,-.82,.82);WF.roll=lerp(WF.roll,roll*.5,1-Math.exp(-dt*3));WF.throttle=clamp(WF.throttle+((warpControl('KeyW')?1:0)-(warpControl('KeyS')?1:0))*dt*.48,0,1);if(WF.throttle>0)WF.arrived=null;const f=warpForward();WF.vel.addScaledVector(f,WF.throttle*2200*dt);WF.vel.multiplyScalar(Math.exp(-.025*dt));if(WF.vel.length()>9000)WF.vel.setLength(9000);WF.pos.addScaledVector(WF.vel,dt);const radial=WF.pos.clone().sub(PL.C);if(radial.length()<PL.R+9000){radial.setLength(PL.R+9000);WF.pos.copy(PL.C).add(radial);WF.vel.set(0,0,0)}WF.charge=clamp(WF.charge+dt*(WF.vel.length()>900?.045:.014),0,1)}else advanceWarp(dt);
  const forward=warpForward(),q=new Q().setFromUnitVectors(new V3(0,0,-1),forward);q.multiply(new Q().setFromAxisAngle(new V3(0,0,-1),WF.roll));WARP_ENV.ship.position.copy(WF.pos);WARP_ENV.ship.quaternion.copy(q);WARP_ENV.ring.rotation.z+=dt*.8;WARP_ENV.bubble.rotation.y-=dt*.3;WARP_ENV.streak.visible=WF.warping;WARP_ENV.bubble.visible=WF.warping;WARP_ENV.ring.visible=WF.warping;for(const m of WARP_ENV.markers)m.rotation.y+=dt*.012;warpCam(dt);warpHudUpdate()}
 function warpCam(dt){if(!WF)return;const f=warpForward(),desired=WF.pos.clone().addScaledVector(f,-148).add(new V3(0,64,0));if(dt)cam.position.lerp(desired,1-Math.exp(-dt*4));else cam.position.copy(desired);cam.up.set(0,1,0);cam.lookAt(WF.pos.clone().addScaledVector(f,95))}
-function warpHudUpdate(){if(!WF||++warpHudFrame%4)return;const d=WARP_DESTS[WF.destIndex],target=warpTarget(WF.destIndex),distance=target.distanceTo(WF.pos),visited=Number(save.warpVisits||0),n=WARP_DESTS.reduce((a,_,i)=>a+((visited&(1<<i))?1:0),0);$('warpSpeed').textContent=((WF.warping?190000:WF.vel.length())/1000).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});$('warpEnergyFill').style.width=`${Math.round(WF.charge*100)}%`;$('warpEnergy').textContent=`${Math.round(WF.charge*100)}%`;$('warpName').textContent=d.name;$('warpDistance').textContent=distance<1000?'Ziel erreicht':`${Math.round(distance/1000).toLocaleString('de-DE')} km · ${d.kind}`;$('warpVisited').textContent=`${n} / ${WARP_DESTS.length}`;$('warpStatus').textContent=WF.warping?'Warp aktiv · Kurs wird gehalten':WF.charge<.48?'Kern lädt · halte W für Schub':'Flug bereit · W/S Schub · A/D steuern · Pfeile neigen';$('warpJump').disabled=WF.charge<.48&&!WF.warping}
-$('warpHud').addEventListener('click',e=>{const b=e.target.closest('[data-warp-action]');if(!b)return;const a=b.dataset.warpAction;if(a==='jump')toggleWarpDrive();else if(a==='exit')endWarp();else if(WF&&!WF.warping)WF.destIndex=(WF.destIndex+(a==='next'?1:WARP_DESTS.length-1))%WARP_DESTS.length});
-$('warpHud').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-wkey]');if(!b)return;e.preventDefault();K[b.dataset.wkey]=true;b.classList.add('pressed');if(b.setPointerCapture)b.setPointerCapture(e.pointerId)});
-for(const eventName of ['pointerup','pointercancel','lostpointercapture'])$('warpHud').addEventListener(eventName,e=>{const b=e.target.closest('[data-wkey]');if(!b)return;K[b.dataset.wkey]=false;b.classList.remove('pressed')});
+function warpHudUpdate(force=false){if(!WF||(!force&&++warpHudFrame%4))return;const d=WARP_DESTS[WF.destIndex],target=warpTarget(WF.destIndex),distance=target.distanceTo(WF.pos),visited=Number(save.warpVisits||0),n=WARP_DESTS.reduce((a,_,i)=>a+((visited&(1<<i))?1:0),0);$('warpSpeed').textContent=((WF.warping?190000:WF.vel.length())/1000).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});$('warpEnergyFill').style.width=`${Math.round(WF.charge*100)}%`;$('warpEnergy').textContent=`${Math.round(WF.charge*100)}%`;$('warpName').textContent=d.name;$('warpDistance').textContent=(WF.arrived===WF.destIndex?'Erreicht · ':'')+`${Math.round(distance/1000).toLocaleString('de-DE')} km · ${d.kind}`;$('warpVisited').textContent=`${n} / ${WARP_DESTS.length}`;$('warpStatus').textContent=WF.warping?'Warp aktiv · Kurs wird gehalten':WF.arrived===WF.destIndex?'Ziel erreicht · sicherer Abstand':WF.charge<.48?'Kern lädt · halte W für Schub':'Flug bereit · W/S Schub · A/D steuern · Pfeile neigen';$('warpJump').disabled=WF.charge<.48&&!WF.warping;const jump=$('warpJump');$('warpJumpLabel').textContent=WF.warping?'ABBRECHEN':'WARPSPRUNG';jump.setAttribute('aria-label',WF.warping?'Warp abbrechen':'Warpsprung starten');for(const b of $('warpHud').querySelectorAll('[data-wkey],[data-warp-action="prev"],[data-warp-action="next"]'))b.disabled=WF.warping}
+$('warpHud').addEventListener('click',e=>{
+ const b=e.target.closest('[data-warp-action]');if(!b||b.disabled)return;
+ const a=b.dataset.warpAction;
+ if(a==='jump')toggleWarpDrive();
+ else if(a==='exit')endWarp();
+ else if(WF&&!WF.warping&&(a==='next'||a==='prev')){
+  WF.destIndex=(WF.destIndex+(a==='next'?1:WARP_DESTS.length-1))%WARP_DESTS.length;
+  warpHudUpdate(true);
+ }
+});
+$('warpHud').addEventListener('pointerdown',e=>{
+ const b=e.target.closest('[data-wkey]');
+ if(!b||e.button!==0||b.disabled||!WF||WF.warping)return;
+ e.preventDefault();warpPointers.set(e.pointerId,{key:b.dataset.wkey,button:b});b.classList.add('pressed');
+ try{b.setPointerCapture?.(e.pointerId)}catch(_){}
+});
+for(const eventName of ['pointerup','pointercancel','lostpointercapture'])addEventListener(eventName,releaseWarpPointer,true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='warp')resetWarpInput()});
 let rhf=0;
 function rHud(dt){const R=RK;if(R)drawRadar(dt);if(!R||++rhf%3)return;const sp=R.vel.length(),st=R.stages[R.si];$('rAlt').textContent=R.h>9999?(R.h/1000).toFixed(1):Math.round(R.h);$('rAltL').textContent=R.h>9999?'km Höhe':'m Höhe';$('rSpd').textContent=Math.round(sp);
  const fmtK=v=>!isFinite(v)?'Flucht':(v/1000).toFixed(1)+' km';$('rAp').textContent=fmtK(R.ap);$('rPe').textContent=R.pe<-PL.R*.5?'–':fmtK(R.pe);

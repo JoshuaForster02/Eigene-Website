@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KLAMM // Mondstation</title><style>
+*{box-sizing:border-box}body{margin:0;color:#eefaff;background:#050611;font:16px system-ui;min-height:100dvh;display:grid;place-items:center}canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1}main{width:min(640px,94vw);padding:26px;border:1px solid #71e9e870;border-radius:20px;background:#071020e8;box-shadow:0 12px 60px #0009}small,output{font-family:monospace;letter-spacing:.17em;color:#80eff3}h1{font-size:clamp(34px,7vw,72px);line-height:.95;margin:.22em 0}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}button{font:inherit;font-weight:700;padding:12px 15px;border:1px solid #80eff3;border-radius:10px;background:#102637;color:#ebffff;cursor:pointer;min-height:44px}button:disabled{opacity:.42;cursor:default}button:focus-visible{outline:3px solid #fff;outline-offset:2px}#main{background:#80eff3;color:#061c23}#meter{height:14px;border:1px solid #9be7ff90;border-radius:20px;overflow:hidden;position:relative;background:#061321}#meter i{display:block;height:100%;background:linear-gradient(90deg,#14bfff,#dc86ff)}#meter b{position:absolute;inset:0 auto 0 43%;width:14%;border:1px solid white;background:#fff2}#status{min-height:3em;color:#cce4f4}footer{margin-top:15px;opacity:.75;font-size:.86em}#explore[hidden]{display:none}
+</style><canvas aria-hidden="true" id="sky"></canvas><main><a href="../" style="display:inline-block;margin-bottom:14px;color:#a9d9ff">← Zurück zu KLAMM</a><br><small>KLAMM / EXPLORATION LAB / 019</small><h1>MONDSTATION</h1><output id="clock">STANDBY</output><p id="status" aria-live="polite">Ein erfundener Mond. Synchronisiere das Lichtsignal im markierten Band, um das Tor zur Erkundung zu öffnen.</p><div id="meter" role="meter" aria-label="Lichtsignal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><b></b></div><div class="row"><button id="main">Synchronisieren <small>⎵</small></button><button id="easy" aria-pressed="false">Timing-Hilfe</button><button id="motion" aria-pressed="false">Bewegung reduzieren</button><button id="fs">Vollbild</button></div><div id="explore" class="row" hidden><button data-d="-1">◀ Erkunden</button><button data-d="1">Erkunden ▶</button><button id="reset">Neustart</button></div><footer>Leertaste / Tippen · Pfeiltasten zur Erkundung · Ohne Blitzlicht</footer></main><script>
+const $=s=>document.querySelector(s), sky=$('#sky'), g=sky.getContext('2d'), M=$('#main'), state=$('#status'), clock=$('#clock'), meter=$('#meter');
+let w=0,h=0,dpr=1,pos=0,easy=false,phase='track',deadline=0,pulsed=0,locks=0,near=false;
+let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const celestial=['Violette Ebene • ruhiges Licht','Kristallbogen • Signal stabil','Nordgrat • Sternfeld kartiert','Äußerer Ring • Rückweg offen'];
+const stars=Array.from({length:155},(_,i)=>[(i*149%997)/997,(i*329%953)/953,.35+(i*73%90)/80]);
+function size(){dpr=Math.min(2,devicePixelRatio);w=innerWidth;h=innerHeight;sky.width=w*dpr;sky.height=h*dpr}addEventListener('resize',size);size();
+function message(t){state.textContent=t}
+function motion(){ $('#motion').setAttribute('aria-pressed',reduced); } motion();
+$('#motion').onclick=()=>{reduced=!reduced;motion()};
+$('#easy').onclick=()=>{easy=!easy;$('#easy').setAttribute('aria-pressed',easy);};
+$('#fs').onclick=async()=>{ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{message('Vollbild ist in diesem Browserfenster nicht verfügbar.')} };
+function advance(now){
+ if(phase==='track'){if(!near&&!easy){message('Knapp vorbei. Warte, bis das Signal im Mittelband liegt.');return}
+ if(++locks===3){phase='count';deadline=now+4500;M.disabled=true;message('Signal stabil. Das farbige Licht öffnet den Durchgang.')}
+ else message(locks+' von 3 Signalen synchronisiert.');}
+ else if(phase==='ready'){phase='explore';M.hidden=true;$('#easy').hidden=true;$('#explore').hidden=false;explore(0);}
+}
+M.onclick=()=>advance(performance.now());
+function explore(d){if(phase!=='explore')return;pos=(pos+d+celestial.length)%celestial.length;message(celestial[pos]);clock.textContent='SEKTOR '+(pos+1)+' / '+celestial.length;}
+document.querySelectorAll('[data-d]').forEach(el=>el.onclick=()=>explore(+el.dataset.d));
+$('#reset').onclick=()=>{locks=0;pos=0;phase='track';M.hidden=false;M.disabled=false;M.textContent='Synchronisieren';$('#explore').hidden=true;$('#easy').hidden=false;message('Drei Lichtsignale synchronisieren.');M.focus();};
+addEventListener('keydown',e=>{if(e.repeat||e.altKey||e.metaKey||e.ctrlKey)return;if(e.code==='Space'&&e.target.tagName!=='BUTTON'&&(phase==='track'||phase==='ready')){e.preventDefault();M.click()}if(phase==='explore'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();explore(e.key==='ArrowLeft'?-1:1)}});
+const blend=(x,y)=>g.createLinearGradient(0,x,0,y);
+function draw(t){
+ g.setTransform(dpr,0,0,dpr,0,0);const elapsed=t-pulsed;
+ if(phase==='pulse'&&!reduced){let a=7*Math.max(0,1-elapsed/1200);g.translate(a*Math.sin(elapsed*.029),a*Math.cos(elapsed*.022))}
+ let bg=blend(0,h);bg.addColorStop(0,'#040713');bg.addColorStop(.63,['#2a2458','#172b45','#502747','#1d3762'][pos]);bg.addColorStop(1,'#0e2736');
+ g.fillStyle=bg;g.fillRect(-15,-15,w+30,h+30);
+ stars.forEach(([x,y,r])=>{g.fillStyle='#d7d8ffb0';g.beginPath();g.arc((x*w+pos*17)%w,y*h*.67,r,0,7);g.fill()});
+ let mx=w*.71,my=h*.26,mr=Math.min(w,h)*.15;
+ let orb=g.createRadialGradient(mx-mr*.28,my-mr*.3,2,mx,my,mr);orb.addColorStop(0,'#d1c4fe');orb.addColorStop(.55,'#695285');orb.addColorStop(1,'#211b40');g.fillStyle=orb;g.beginPath();g.arc(mx,my,mr,0,7);g.fill();
+ for(let k=0;k<4;k++){let yy=h*(.59+k*.12);g.fillStyle=['#312949','#26283d','#122135','#080f1d'][k];g.beginPath();g.moveTo(-12,yy);for(let j=0;j<=30;j++){let x=w*j/28;g.lineTo(x,yy+Math.sin(j*.78+pos*.6+k)*h*.06+Math.sin(j*1.74+k)*h*.022)}g.lineTo(w+25,h+25);g.lineTo(-25,h+25);g.fill()}
+ if(phase==='pulse'||phase==='ready'||phase==='explore'){
+ let f=reduced?.55:Math.min(1,elapsed/1500);let xx=w*.5,yy=h*.65,rr=w*(.17+f*.63);
+ for(let k=0;k<4;k++){g.strokeStyle=['#d879ff7a','#6fffffc0','#af98fc90','#6bc9fd66'][k];g.lineWidth=2+k;g.beginPath();g.ellipse(xx,yy,rr+k*24,Math.max(18,rr*.26+k*10),-.12,0,7);g.stroke()}
+ }
+}
+function tick(t){
+ if(phase==='track'){const v=reduced?50:50+46*Math.sin(t*.003);near=v>=43&&v<=57;meter.firstElementChild.style.width=v+'%';meter.setAttribute('aria-valuenow',Math.round(v));clock.textContent='SYNCHRONISATION '+locks+'/3';}
+ if(phase==='count'){const remain=Math.max(0,deadline-t);clock.textContent='REAKTORIMPULS '+(remain/1000).toFixed(1)+' S';if(!remain){phase='pulse';pulsed=t;clock.textContent='LICHTSIGNAL';}}
+ if(phase==='pulse'&&t>pulsed+1500){phase='ready';clock.textContent='TOR OFFEN';message('Das Lichttor ist offen. Bereit zur Mond-Erkundung.');M.disabled=false;M.textContent='Durch das Tor';M.focus();}
+ draw(t);requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script></html>
