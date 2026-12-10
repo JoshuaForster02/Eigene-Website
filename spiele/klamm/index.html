@@ -120,11 +120,12 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
     <div class="prof num" id="hProf"></div>
     <div class="brief"><b id="hTit"></b><p id="hTxt"></p><div class="rw" id="hRw"></div></div>
     <details><summary>Upgrades</summary><div class="ups" id="ups"></div></details>
-    <details><summary>Raketenbau</summary><div id="rkb"></div></details>
+    <details id="hangarLoadout"><summary>Raketenbau</summary><p class="loadout-note">Hier änderst du nur die Ausrüstung im Spiel. Abheben startest du separat.</p><div id="rkb"></div></details>
     <div class="seg" id="craft" style="grid-template-columns:1fr 1fr;margin:12px 0 10px"><button data-c="vtol">Reiher · VTOL</button><button data-c="jet">Nachtfalke · Hyperschall</button></div>
-    <div class="acts"><button id="hMenu">Menü</button><button id="hGo" class="pri">Abheben</button></div>
+    <div class="acts"><button id="hMenu">Menü</button><button id="hWalk" type="button">Aussteigen</button><button id="hGo" class="pri">Abheben</button></div>
   </div>
 </div>
+<section id="walkHud" hidden aria-label="Zu Fuß am Horst"><div class="glass"><strong id="walkPlace">Horst · Landeplattform</strong><small>WASD oder Pfeiltasten · Esc zum Hangar</small><button id="walkBack" type="button">Zum Hangar</button></div><div class="walkPad" role="group" aria-label="Zu Fuß steuern"><button data-walk="up" aria-label="Vorwärts">↑</button><button data-walk="left" aria-label="Links">←</button><button data-walk="down" aria-label="Rückwärts">↓</button><button data-walk="right" aria-label="Rechts">→</button></div></section>
 <div id="bigmap" class="ov off"><div class="mapwrap glass"><canvas id="bm"></canvas><button class="tog" id="bmZoom" style="position:absolute;left:18px;top:18px">Region</button><button class="ib" id="bmClose" aria-label="Karte schließen">✕</button></div></div>
 
 <style>
@@ -318,6 +319,15 @@ body.rocket #fire,body.rocket #msl,body.rocket #nukeB,body.rocket #flrB,body.roc
 <style id="klamm-civilian-hud-layout">
 #load.off{visibility:hidden}
 [hidden][inert]{display:none!important}
+#hangarLoadout summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:8px 10px;background:rgba(255,255,255,.05);border-radius:8px;color:var(--t);touch-action:manipulation;cursor:pointer}
+#hangarLoadout .loadout-note{color:var(--m);margin:10px 0}
+#walkHud{position:fixed;inset:0;pointer-events:none;z-index:20}
+#walkHud>.glass{position:absolute;top:calc(12px + var(--st));left:calc(12px + var(--sl));padding:10px 12px;max-width:90vw}
+#walkHud small{display:block;color:var(--m);margin-top:4px}
+#walkHud button{pointer-events:auto;background:#18232c;border:1px solid var(--l);border-radius:8px;min-height:44px;padding:5px 12px;margin-top:8px;touch-action:none}
+.walkPad{display:grid;grid-template-columns:repeat(3,44px);gap:4px;position:absolute;left:calc(16px + var(--sl));bottom:calc(14px + var(--sb))}
+.walkPad button:first-child{grid-column:2}.walkPad button:nth-child(2){grid-column:1}
+@media(any-pointer:fine){.walkPad{display:none}}
 #raceCraft{max-width:62%;min-height:36px;border:1px solid var(--l);border-radius:8px;background:#1a222b;color:var(--t);padding:4px 8px;font:inherit}
 #raceCopilot{position:absolute;top:calc(190px + var(--st));left:50%;transform:translateX(-50%);padding:6px 12px;color:#dcf4ff;text-align:center;pointer-events:none;white-space:nowrap;font-size:12px}
 @media(max-width:820px){#raceCopilot{top:calc(162px + var(--st));font-size:11px}}
@@ -1047,10 +1057,71 @@ function colStruct(s){for(const c of COLS){if(s.p.y<c.y0-1||s.p.y>c.y1+1)continu
 /* ---------- World: outpost, relays, wrecks, nest, map ---------- */
 const M_=(c,r=.8,m=.2)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),glowB=c=>new THREE.MeshBasicMaterial({color:c});
 const baseBeacons=[];
+let walkWorld=null,walker=null,wingman=null;
+const walkHeld=new Map(),walkPos=new V3(5,0,6),walkEye=new V3(),walkFocus=new V3(),wingPos=new V3();
+const walkHud=$('walkHud'),walkPlace=$('walkPlace');
+function buildWalkDeck(g){
+ walkWorld=g;
+ const shell=M_(0xe7edf1,.55,.18),trim=M_(0x354653,.64,.18),lamp=glowB(new THREE.Color(.35,1.3,1.65));
+ function box(w,h,d,x,y,z,mat){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o}
+ box(15,.48,40,0,.26,28,shell);
+ box(15,.35,18,0,5.5,38,shell);
+ for(const x of [-7,7]){
+  box(.25,.55,32,x,.7,30,trim);
+  box(.12,.15,31,x,1.02,30,lamp);
+  for(const z of [30,39,46])box(.25,5,.3,x,3,z,trim);
+ }
+ box(14,4.7,.35,0,2.85,46,shell);
+ box(9,.08,.28,0,4.95,41,lamp);
+ walker=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.29,.64,4,10),shell);body.position.y=.9;walker.add(body);
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.27,14,10),trim);helmet.position.y=1.57;walker.add(helmet);
+ for(const x of [-.17,.17]){const l=new THREE.Mesh(new THREE.BoxGeometry(.23,.52,.33),trim);l.position.set(x,.31,0);walker.add(l)}
+ walker.visible=false;g.add(walker);
+}
+function startWalk(){
+ if(state!=='hangar'||!walker)return;
+ for(const key in K)K[key]=false;
+ walkHeld.clear();walkPos.set(5,.51,6);walker.visible=true;
+ $('hangar').classList.add('off');walkHud.hidden=false;state='walk';walkStep(0);
+}
+function stopWalk(){
+ if(state!=='walk')return;
+ walkHeld.clear();for(const key in K)K[key]=false;
+ walker.visible=false;walkHud.hidden=true;openHangar('Zurück im Hangar.');
+}
+function walkStep(dt){
+ const held=key=>[...walkHeld.values()].includes(key);
+ const dx=Number(!!(K.KeyD||K.ArrowRight||held('right')))-Number(!!(K.KeyA||K.ArrowLeft||held('left')));
+ const dz=Number(!!(K.KeyW||K.ArrowUp||held('up')))-Number(!!(K.KeyS||K.ArrowDown||held('down')));
+ const stride=dt*6.2/(Math.hypot(dx,dz)||1);
+ walkPos.x=clamp(walkPos.x-dx*stride,-6.5,6.5);walkPos.z=clamp(walkPos.z+dz*stride,4,45);
+ walker.position.copy(walkPos);if(dx||dz)walker.rotation.y=Math.atan2(-dx,dz);
+ const label=walkPos.z>29?'Horst · Aussichtslounge':walkPos.z>13?'Horst · Verbindungssteg':'Horst · Landeplattform';
+ if(walkPlace.textContent!==label)walkPlace.textContent=label;
+ walkEye.copy(walkPos).add(walkFocus.set(0,2.6,-4.8));walkWorld.localToWorld(walkEye);
+ walkFocus.copy(walkPos);walkFocus.y+=1.25;walkWorld.localToWorld(walkFocus);
+ cam.position.copy(walkEye);cam.up.set(0,1,0);cam.lookAt(walkFocus);
+}
+function updateWingman(dt){
+ if(!wingman)return;
+ const visible=state==='fly'&&race&&ship.alive;wingman.visible=visible;if(!visible){wingman.userData.active=false;return}
+ wingPos.set(22,9,-14).applyQuaternion(ship.q).add(ship.p);
+ wingPos.y=Math.max(wingPos.y,hAt(wingPos.x,wingPos.z)+12);
+ if(!wingman.userData.active||wingman.position.distanceTo(wingPos)>100){wingman.position.copy(wingPos);wingman.userData.active=true}
+ else wingman.position.lerp(wingPos,1-Math.exp(-dt*2.7));
+ wingman.quaternion.slerp(ship.q,1-Math.exp(-dt*3));
+}
+$('hangarLoadout').addEventListener('toggle',event=>{const panel=event.currentTarget;if(panel.open&&state==='hangar')panel.querySelector('summary').scrollIntoView({block:'start',behavior:'instant'})});
+$('hWalk').onclick=startWalk;$('walkBack').onclick=stopWalk;
+walkHud.querySelectorAll('[data-walk]').forEach(button=>{
+ button.addEventListener('pointerdown',e=>{walkHeld.set(e.pointerId,button.dataset.walk);try{button.setPointerCapture(e.pointerId)}catch{}});
+ for(const t of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(t,e=>walkHeld.delete(e.pointerId));
+});
 function addCol(g,lx,lz,r,h){const v=new V3(lx,0,lz);g.localToWorld(v);COLS.push({x:v.x,z:v.z,r,y0:v.y-1,y1:v.y+h})}
 function buildBase(){
  const j=(BI+5)%PN,j0=(BI-5+PN)%PN;BASE.t.set(PX[j]-PX[j0],0,PZ[j]-PZ[j0]).normalize();BASE.n.set(-BASE.t.z,0,BASE.t.x);
- const g=new THREE.Group();g.position.set(BASE.x,BASE.y,BASE.z);g.rotation.y=Math.atan2(-BASE.t.x,-BASE.t.z);scene.add(g);g.updateMatrixWorld();
+ const g=new THREE.Group();g.position.set(BASE.x,BASE.y,BASE.z);g.rotation.y=Math.atan2(-BASE.t.x,-BASE.t.z);scene.add(g);g.updateMatrixWorld();buildWalkDeck(g);
  const conc=M_(0x6d737a,.92,.05),metal=M_(0x3b4249,.55,.55),white=M_(0xd8dce0,.45,.15),dark=M_(0x16191c,.6,.4),glass=M_(0x0b1218,.05,.9),orange=M_(0x8a5a2e,.7,.3),teal=M_(0x47575c,.7,.3);
  const amb=glowB(new THREE.Color(3.2,1.9,.5)),warm=glowB(new THREE.Color(4,3.4,2.6)),red=glowB(new THREE.Color(5,.3,.2)),mark=glowB(new THREE.Color(.85,.87,.9));
  const add=(geo,mat,x,y,z,ry=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;g.add(m);return m};
@@ -1298,12 +1369,13 @@ function updDefense(dt){if(!COMBAT)return;defT-=dt;
 /* ---------- Input ---------- */
 const K={};
 addEventListener('keydown',e=>{if(state==='warp'){warpKeydown(e);return}if(e.repeat)return;K[e.code]=true;
+ if(state==='walk'){if(e.code==='Escape')stopWalk();if(e.code==='Escape'||e.code.startsWith('Arrow'))e.preventDefault();return}
  if(state==='map'&&(e.code==='KeyN'||e.code==='Escape')){closeMap();return}
  if(state!=='fly'&&state!=='pause')return;
  if(e.code==='KeyC')cycleCam();else if(e.code==='KeyM')cycleMode();else if(e.code==='KeyN')openMap();else if(e.code==='KeyG'&&state==='fly'&&COMBAT&&ship.alive)fireNuke();else if(e.code==='KeyX'&&state==='fly'&&ship.alive)fireFlares();else if(e.code==='KeyR'&&state==='fly'&&race)respawn();else if(e.code==='Escape'||e.code==='KeyP')state==='fly'?pause():resume();
  if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()});
 addEventListener('keyup',e=>{K[e.code]=false;if(state==='warp')warpKeyboard.delete(e.code)});
-addEventListener('blur',()=>{for(const k in K)K[k]=false;if(state==='warp')resetWarpInput();if(state==='fly')pause()});
+addEventListener('blur',()=>{for(const k in K)K[k]=false;if(state==='warp')resetWarpInput();if(state==='walk')walkHeld.clear();if(state==='fly')pause()});
 const kax={thr:0,yaw:0,pitch:0,roll:0};
 function mkStick(zone,el){const s={id:null,x:0,y:0,ox:0,oy:0};const knob=el.querySelector('i');
  const home=()=>{const r=zone.getBoundingClientRect();el.style.left=(r.left+r.width*(zone.id==='zl'?.3:.5))+'px';el.style.top=(r.top+r.height*.62)+'px'};
@@ -1343,7 +1415,12 @@ function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitA
  for(const f of[55,82.41,110.6,130.8,164.8]){const o=AC.createOscillator();o.type=f<100?'sine':'triangle';o.frequency.value=f;o.detune.value=(Math.random()-.5)*14;const g=AC.createGain();g.gain.value=f<100?.5:.2;o.connect(g);g.connect(pl);o.start()}
  const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.05;lg.gain.value=250;lfo.connect(lg);lg.connect(pl.frequency);lfo.start();
  const lp3=F('lowpass',600),rgn=G();N().connect(lp3);lp3.connect(rgn);rgn.connect(M);
- au={M,o1,o2,lp,eg,bp,fg,lp2,wg,nb,pl,pg,lp3,rgn}}catch(e){AC=null}}
+ const droneVol=G(),droneFilter=F('lowpass',680,.7);droneFilter.connect(droneVol);droneVol.connect(M);
+ const droneBass=AC.createOscillator(),droneGlass=AC.createOscillator(),droneWobble=AC.createOscillator(),droneMod=AC.createGain();
+ droneBass.type='sine';droneBass.frequency.value=52;droneGlass.type='triangle';droneGlass.frequency.value=173;
+ droneWobble.frequency.value=3.1;droneMod.gain.value=15;droneWobble.connect(droneMod);droneMod.connect(droneGlass.frequency);
+ droneBass.connect(droneFilter);droneGlass.connect(droneFilter);droneBass.start();droneGlass.start();droneWobble.start();
+ au={M,o1,o2,lp,eg,bp,fg,lp2,wg,nb,pl,pg,lp3,rgn,droneVol,droneFilter,droneGlass}}catch(e){AC=null}}
 function resumeAC(){if(AC&&AC.state==='suspended')AC.resume()}
 function env(g,t,a,d,pk){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
 function nz(dur){const s=AC.createBufferSource();s.buffer=au.nb;s.start(AC.currentTime,Math.random()*.8,dur+.1);return s}
@@ -1353,6 +1430,11 @@ function updAudio(){if(!au)return;const t=AC.currentTime,on=ship.alive&&state===
  st(au.o1.frequency,42+th*70+b*30,.08);st(au.o2.frequency,63.3+th*104+b*45,.08);st(au.lp.frequency,250+th*1400+b*1200,.1);st(au.eg.gain,on?.025+th*.05:0,.1);
  st(au.bp.frequency,500+th*2200+b*1500,.1);st(au.fg.gain,th*.08+b*.12,.1);st(au.lp2.frequency,300+sp*16,.2);st(au.wg.gain,Math.min(sp/140,1)*.3,.2);
  st(au.rgn.gain,on?Math.min(.7,ship.flux*4):0,.15);st(au.lp3.frequency,400+Math.min(4000,ship.flux*2500),.2);
+ let droneDistance=Infinity;
+ if(on&&COMBAT)for(const e of ENEMIES)if(e.alive&&e.T&&(e.type==='scout'||e.type==='heavy'))droneDistance=Math.min(droneDistance,e.p.distanceTo(ship.p));
+ const proximity=1-sstep(28,220,droneDistance);
+ st(au.droneVol.gain,Number.isFinite(proximity)?proximity*.115:0,.14);
+ st(au.droneFilter.frequency,400+proximity*650,.18);st(au.droneGlass.frequency,158+proximity*37,.22);
  const fight=COMBAT&&ENEMIES.some(e=>e.aggro&&e.alive);st(au.pl.frequency,fight?1300:500,1.5);st(au.pg.gain,state==='menu'?.035:fight?.065:.05,1);
  if(state==='rocket'&&RK){const k=RK.T>0?RK.thr:0,rf=rhoAt(Math.max(RK.h,0))/1.225;st(au.rgn.gain,k*.75*Math.min(1,rf*3+.12),.1);st(au.lp3.frequency,220+k*700,.2);st(au.eg.gain,k*.06,.1);st(au.o1.frequency,30+k*12,.1);st(au.o2.frequency,45+k*15,.1);st(au.wg.gain,Math.min(RK.vel.length()/400,1)*.25*Math.min(1,rf*4),.2)}}
 function boom(v=1){if(!au)return;noiseHit('lowpass',1400,110,1.6,.85*v);tone('sine',90,28,.7,.6*v)}
@@ -1903,10 +1985,11 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000
   updCombat(dt);updBolts(dt);updMissiles(dt);updEnemies(dt);updScrap(dt);updSpawns(dt);updMission(dt);updDock(dt);updGates();updDefense(dt);updFactories(dt);updEnemyMissiles(dt);updDecoys(dt);if(dockCool>0)dockCool-=dt}
  else if(state==='rocket'&&RK){inp=gather(dt);const W=RK.warp>1&&(RK.T>0||RK.h<40000)?(RK.warp=1):RK.warp;acc+=dt*W;const h=W>1?1/30:1/120;let n=0;while(acc>=h&&n<500){rkStep(h);acc-=h;n++}}
   else if(state==='warp'){acc=0;warpStep(dt)}
+  else if(state==='walk'){acc=0;walkStep(dt)}
   else{acc=0;if(state==='pause'||state==='map')gather(dt)}
  grade.uniforms.t.value=now*.001;if(state!=='pause'&&state!=='map'){updParts(dt);updWorldFx(dt);updSnow(dt,now);for(const m of mist)m.position.x+=Math.sin(now*.0001+m.userData.ph)*dt*1.2}
  if(state!=='pause'&&state!=='map'){updNuke(dt);updMother(dt)}
-  if(state==='rocket'&&RK){updRocketFx(dt);rkCamUpd(dt);rHud(dt);slines.visible=false;plasma.visible=false}else if(state==='warp'){slines.visible=false;plasma.visible=false}else{updShip(dt);updCam(dt);updLines();updGhost();updEntryFx(dt);hud(dt)}updAudio();
+  if(state==='rocket'&&RK){updRocketFx(dt);rkCamUpd(dt);rHud(dt);slines.visible=false;plasma.visible=false}else if(state==='warp'||state==='walk'){slines.visible=false;plasma.visible=false}else{updShip(dt);updCam(dt);updLines();updGhost();updEntryFx(dt);hud(dt)}updateWingman(dt);updAudio();
  {const cy=cam.position.y,ic=sstep(1850,1960,cy)*(1-sstep(2170,2280,cy));scene.fog.density=lerp(.00042*clamp(Math.exp(-(cy-200)/2400),.1,1),.006,ic);scene.fog.color.copy(FOGC).lerp(_cW,ic);skyMat.uniforms.alt.value=cy;spaceView();for(const c of cloudMats){c.m.uniforms.t.value=now*.001;c.pl.position.x=cam.position.x;c.pl.position.z=cam.position.z}}
   sky.position.copy(cam.position);{const fp=state==='rocket'&&RK?RK.pos:state==='warp'&&WF?WF.pos:ship.p;sun.target.position.copy(fp);sun.position.copy(fp).addScaledVector(sunDir,220)}
  composer.render()}
@@ -1915,7 +1998,7 @@ setLoad('Erzeuge Canyon…',.08);await new Promise(r=>setTimeout(r,30));
 await genWorld();await genFar();await genEcho();
 setLoad('Baue Außenposten, Station Echo und Nest…',.93);await new Promise(r=>setTimeout(r,0));
 buildMapImg();buildFarImg();buildBase();buildPlanet();buildDefense();buildRelays();buildWrecks();buildNest();buildEcho();buildFactories();buildMother();mkClouds();buildRiver();buildSnow();applySaveWorld();stats();
-VT=mkShip();Object.assign(VT,{cd:15,fpv:new V3(0,.6,-1.9),tip:5.9});scene.add(VT.g);JET=mkJet();scene.add(JET.g);RANGER=mkShip(true);Object.assign(RANGER,{cd:16,fpv:new V3(0,.65,-1.9),tip:6});scene.add(RANGER.g);S_=VT;setCraft(save.craft==='jet'?'jet':'vtol');mkGhost();mkGates();for(const g of gates)g.m.visible=false;
+VT=mkShip();Object.assign(VT,{cd:15,fpv:new V3(0,.6,-1.9),tip:5.9});scene.add(VT.g);JET=mkJet();scene.add(JET.g);RANGER=mkShip(true);Object.assign(RANGER,{cd:16,fpv:new V3(0,.65,-1.9),tip:6});scene.add(RANGER.g);wingman=mkShip(true).g;wingman.visible=false;scene.add(wingman);S_=VT;setCraft(save.craft==='jet'?'jet':'vtol');mkGhost();mkGates();for(const g of gates)g.m.visible=false;
 placeAt(BI,false);setMode(mode);setAF(autoFire);setQ(QL);
 state='menu';$('load').classList.add('off');showMenu(false);
 requestAnimationFrame(loop);
