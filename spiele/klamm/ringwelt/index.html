@@ -1,0 +1,94 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KLAMM // Ringwelt</title><style>
+:root{color-scheme:dark;font-family:system-ui;--ice:#9de8ff;--gold:#ffdaa1}*{box-sizing:border-box}body{margin:0;background:#070b1b;color:#f1faff;min-height:100dvh}canvas{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:-1}.shell{max-width:940px;margin:auto;padding:10px 12px;display:grid;gap:10px}header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.brand{font:700 13px monospace;letter-spacing:.17em;color:var(--ice)}nav{display:flex;gap:5px;flex-wrap:wrap}button{min-height:44px;background:#101e3b;color:#f2feff;border:1px solid #66bbd9a1;border-radius:9px;padding:8px 12px;font:650 13px system-ui;cursor:pointer;touch-action:none}button[aria-pressed=true]{background:#b5f4ff;color:#10233b}button:focus-visible{outline:3px solid #fff;outline-offset:2px}.hud{width:min(100%,390px);padding:12px 15px;background:#081327e8;border:1px solid #386783;border-radius:13px;box-shadow:0 10px 48px #03081180}.hud h1{font-size:clamp(25px,6vw,45px);line-height:.98;margin:1px 0 4px}.tag{font:700 11px monospace;letter-spacing:.13em;color:var(--gold)}.stats{display:flex;gap:12px;flex-wrap:wrap;padding:8px 0}.stats output{font:700 14px monospace;color:var(--ice)}#hint{font-size:13px;min-height:2.6em;margin:3px 0;color:#e1f1fd}.map{position:fixed;right:12px;bottom:12px;width:158px;background:#071122df;padding:8px;border-radius:10px;border:1px solid #386783}.map svg{width:100%;height:88px;display:block}.touch{position:fixed;left:10px;bottom:max(8px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,48px);gap:4px}.touch button{padding:4px;font-size:17px}.touch .held{background:var(--ice);color:#14243d}#resume{margin-left:4px}@media(max-width:430px){.map{width:112px}.map svg{height:62px}.shell{gap:4px}.hud{padding:7px 10px;width:min(100%,335px)}.hud h1{font-size:24px}.stats{padding:4px 0}} 
+</style><canvas id="c" aria-hidden="true"></canvas><main class="shell"><header><a class="brand" href="../" style="color:#9de8ff">← Zurück zu KLAMM</a><nav aria-label="Modi"><button id="explore" aria-pressed="true">Erkunden</button><button id="race" aria-pressed="false">Ringlauf</button></nav></header><section class="hud"><span class="tag" id="tag">FIKTIVE RINGWELT / LUMA</span><h1 id="title">RINGWELT</h1><div class="stats"><output id="metric">0/5 Dogtags</output><output id="status">FREIER FLUG</output></div><p id="hint" role="status">Fünf leuchtende Piloten-Dogtags sammeln. Pfeile/WASD oder Touch lenken.</p><div><button id="restart">Neustart</button><button id="resume">Pause</button><button id="motion" aria-pressed="false">Bewegung ↓</button></div></section></main>
+<div class="touch"><button data-k="left" aria-label="Links">◀</button><button data-k="right" aria-label="Rechts">▶</button><button data-k="up" aria-label="Hoch">▲</button><button data-k="down" aria-label="Runter">▼</button></div>
+<aside class="map"><span class="tag" id="mapLabel">SEKTORKARTE</span><svg id="radar" viewBox="0 0 120 82" role="img" aria-label="Fiktive Karte"><ellipse cx="60" cy="43" rx="49" ry="26" fill="none" stroke="#65b1dc88"/><ellipse cx="60" cy="43" rx="34" ry="17" fill="none" stroke="#65b1dc55"/><g id="mapDots"></g></svg></aside>
+<script>
+const $=i=>document.getElementById(i),g=$('c').getContext('2d'), svgNS='http://www.w3.org/2000/svg';
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), TAU=2*Math.PI;
+const badges=[{id:'LUMA',x:-.66,y:-.27},{id:'AEOS',x:-.50,y:.51},{id:'LUX',x:.07,y:-.60},{id:'IORE',x:.63,y:.32},{id:'CAEL',x:.82,y:-.26}];
+const keymap={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'up',w:'up',ArrowDown:'down',s:'down'};
+const progressKey='klamm:ringwelt:badges:v1', recordKey='klamm:ringwelt:best:v1';
+function loadData(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
+function save(key,data){try{localStorage.setItem(key,JSON.stringify(data));}catch{}}
+function validBadges(raw){return new Set(Array.isArray(raw)?raw.filter(id=>badges.some(b=>b.id===id)):[])}
+const known=validBadges(loadData(progressKey,[]));let best=loadData(recordKey,null);if(typeof best!=='number'||!Number.isFinite(best)||best<=0)best=null;
+const gates=Array.from({length:9},(_,i)=>({x:i===0?0:Math.sin(i*1.67)*.58,y:i===0?0:Math.sin(i*.99)*.46,z:120+i*116}));
+const make=mode=>({mode,x:0,y:0,phase:'ready',stage:0,hits:0,miss:0,dist:0,time:0,note:'',noteT:0});
+let S=make('explore'), K={}, W=0,H=0,D=1,prev=0;
+let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function notify(s,text){s.note=text;s.noteT=1.9}
+function advance(s,k,dt){
+ if(s.phase!=='go')return;
+ s.noteT=Math.max(0,s.noteT-dt);
+ const mx=Number(!!k.right)-Number(!!k.left),my=Number(!!k.down)-Number(!!k.up);
+ const pace=s.mode==='race'?1.22:.80; s.x=clamp(s.x+mx*pace*dt,-1,1);s.y=clamp(s.y+my*pace*dt,-.72,.72);
+ if(s.mode==='explore'){
+  for(const b of badges)if(!known.has(b.id)&&Math.hypot(s.x-b.x,s.y-b.y)<.13){
+   known.add(b.id); save(progressKey,[...known]); notify(s,'Piloten-Dogtag '+b.id+' eingesammelt.');
+  }
+  if(known.size===badges.length&&!s.complete){s.complete=true;notify(s,'Alle fünf Piloten-Dogtags gefunden. Du kannst weiter erkunden.');} return;
+ }
+ s.time+=dt;s.dist+=(101+2*s.stage)*dt;
+ while(s.stage<gates.length&&s.dist>=gates[s.stage].z){
+  const a=gates[s.stage++],pass=Math.hypot((s.x-a.x)/.37,(s.y-a.y)/.31)<1;
+  if(pass){s.hits++;notify(s,'Lichtring passiert.');}else{s.miss++;notify(s,'Ring verfehlt · +2,5 s');}
+ }
+ if(s.stage===gates.length){s.phase='done';const total=score(s);
+  if(s.hits>=7&&(!best||total<best)){best=total;save(recordKey,total);}
+ }
+}
+const score=s=>s.time+2.5*s.miss, sec=n=>n.toFixed(2).replace('.',',')+' s';
+function swap(mode){S=make(mode);K={};ui();}
+function start(reset=false){if(reset||['done','ready'].includes(S.phase))S=make(S.mode);if(S.phase==='go'&&!reset){S.phase='paused';K={};}else{S.phase='go';K={};}ui();}
+$('explore').onclick=()=>swap('explore');$('race').onclick=()=>swap('race');$('resume').onclick=()=>start();
+$('restart').onclick=()=>start(true);$('motion').setAttribute('aria-pressed',reduced);
+$('motion').onclick=()=>{reduced=!reduced;$('motion').setAttribute('aria-pressed',reduced)};
+addEventListener('keydown',e=>{const k=keymap[e.key];if(k&&S.phase==='go'){e.preventDefault();K[k]=true;}if(!e.repeat&&e.key.toLowerCase()==='p')start();if(!e.repeat&&e.key.toLowerCase()==='r')start(true);});
+addEventListener('keyup',e=>{const k=keymap[e.key];if(k)delete K[k]});
+addEventListener('blur',()=>{K={};if(S.phase==='go'){S.phase='paused';ui();}});
+document.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;
+ el.onpointerdown=e=>{if(S.phase==='ready')start();if(S.phase!=='go')return;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch{}K[k]=true;el.classList.add('held');};
+ el.onpointerup=el.onpointercancel=el.onlostpointercapture=()=>{delete K[k];el.classList.remove('held');};
+});
+function ui(){
+ const r=S.mode==='race'; for(const k of ['explore','race'])$(k).setAttribute('aria-pressed',S.mode===k);
+ $('tag').textContent=r?'ZEITLAUF / 9 LICHTRINGE':'FIKTIVE RINGWELT / LUMA';
+ $('title').textContent=r?'RINGLAUF':'RINGWELT';
+ $('resume').textContent=S.phase==='go'?'Pause':S.phase==='paused'?'Weiter':S.phase==='done'?'Nochmal':'Start';
+ $('metric').textContent=r?(S.hits+'/9 · '+sec(score(S))):known.size+'/5 Dogtags';
+ $('status').textContent=S.phase==='ready'?'BEREIT':S.phase==='paused'?'PAUSE':S.phase==='done'?(r?(S.hits>=7?'ZIEL ERREICHT':'ÜBUNGSLAUF'):'SAMMLUNG VOLL'):r?'AUF KURS':S.complete?'SAMMLUNG VOLL':'FREIER FLUG';
+ const tip=r?(S.phase==='done'?'Zeit '+sec(score(S))+(best?' · Bestzeit '+sec(best):''):'Mindestens 7 Treffer für die Bestzeit. Verfehlt: +2,5 s. Pfeile/WASD, Touch.'):(S.phase==='done'?'Alle fünf fiktiven Piloten-Dogtags gesammelt. Lokal gespeichert.':'Gelbe Marker anfliegen. Pfeile/WASD oder Touch lenken. Dogtags bleiben gespeichert.');
+ const msg=S.noteT>0&&S.phase==='go'?S.note:tip;if($('hint').textContent!==msg)$('hint').textContent=msg;
+ $('mapLabel').textContent=r?'NÄCHSTE RINGE':'SEKTORKARTE';
+}
+const star=Array.from({length:130},(_,i)=>[i*317%991/991,i*159%997/997,1+(i%4)*.22]);
+function strokePts(pts,col,width=1){g.strokeStyle=col;g.lineWidth=width;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();}
+function lens(x,y,rx,ry,fill,stroke,width=1){g.beginPath();g.ellipse(x,y,Math.max(rx,.1),Math.max(ry,.1),0,0,TAU);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke();}}
+function size(){W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio);$('c').width=W*D;$('c').height=H*D;}size();addEventListener('resize',size);
+function draw(t){
+ g.setTransform(D,0,0,D,0,0);const cx=W*.5,cy=H*.57, span=Math.min(W,H), r=S.mode==='race', gl=reduced?0:3*Math.cos(t*.0008);
+ const bg=g.createRadialGradient(W*.66,H*.43,6,W*.5,H*.5,Math.max(W,H)*.83);bg.addColorStop(0,'#2d2658');bg.addColorStop(.41,'#0a1940');bg.addColorStop(1,'#040815');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ for(const [x,y,z] of star){g.fillStyle='#a7cdf7a0';g.fillRect((x*W+gl*z+W)%W,y*H,z,z);}
+ const f=g.createRadialGradient(W*.71,H*.30,2,W*.73,H*.34,span*.20);f.addColorStop(0,'#e5dcfe');f.addColorStop(.28,'#7c86ba');f.addColorStop(1,'#2b324f');lens(W*.73,H*.34,span*.16,span*.16,f);
+ g.save();g.translate(cx,cy);g.rotate(-.25);for(let i=0;i<22;i++){
+  const w=W*(.35+i*.006);g.shadowBlur=reduced?0:7;g.shadowColor='#71cff073';lens(0,0,w,H*(.136+i*.0023),null,['#84edffaa','#30b5dd64','#f3aedf43','#906ef36d'][i%4],i===18?2.8:1.25);}
+ g.restore();
+ if(r){for(let i=Math.min(gates.length-1,S.stage+5);i>=S.stage;i--){
+  const a=gates[i],z=Math.max(.01,a.z-S.dist),k=1/(1+z*.013),x=cx+(a.x-S.x*.84)*span*.45*k,y=cy+(a.y-S.y*.84)*span*.47*k;
+  g.shadowBlur=reduced?0:13*k;g.shadowColor=i===S.stage?'#8afcfe':'#8b68ff';lens(x,y,span*.17*k,span*.14*k,null,i===S.stage?'#affaff':'#ac82ff',1.3+4*k);lens(x,y,span*.18*k,span*.15*k,null,'#589df585',.8);g.shadowBlur=0;
+ }}else for(const b of badges){if(known.has(b.id))continue;const x=cx+b.x*W*.39,y=cy+b.y*H*.38;g.shadowBlur=reduced?0:12;g.shadowColor='#ffdc7f';lens(x,y,4.9,4.9,'#ffe99a','#fff9d7');g.shadowBlur=0;g.fillStyle='#fff4cb';g.font='bold 10px monospace';g.fillText(b.id,x+8,y+4);}
+ const px=cx+S.x*(r?span*.09:W*.39),py=cy+S.y*(r?span*.07:H*.38), l=span*.025;
+ if(!r){lens(px,py,12,12,null,'#b6f7ff8c',1.3);strokePts([[px-16,py],[px+16,py]],'#b6f7ff68');}
+ g.fillStyle='#9deaff';g.beginPath();g.moveTo(px,py-l);g.lineTo(px+l,py+l*.63);g.lineTo(px,py+l*.30);g.lineTo(px-l,py+l*.63);g.closePath();g.fill();
+ if(!reduced&&r&&S.phase==='go')for(let n=0;n<9;n++){let a=n*2.4,b=((S.dist*.13+n*13)%100)/100,L=span*(.10+b*.42);strokePts([[cx+Math.cos(a)*L,cy+Math.sin(a)*L],[cx+Math.cos(a)*(L+b*22),cy+Math.sin(a)*(L+b*22)]],'#adebff43');}
+}
+function map(){const group=$('mapDots');group.replaceChildren();
+ let points=S.mode==='race'?gates.slice(S.stage,S.stage+4).map((p,n)=>[60+(p.x-S.x)*28,58-n*10,'#87eeff',3]):badges.map(p=>[60+p.x*43,43+p.y*31,known.has(p.id)?'#64ad99':'#ffd58b',2.7]);
+ points.push(S.mode==='race'?[60,64,'#fff',3.5]:[60+S.x*43,43+S.y*31,'#fff',3.5]);
+ for(const [x,y,color,r] of points){const el=document.createElementNS(svgNS,'circle');for(const [k,v] of Object.entries({cx:x,cy:y,r,fill:color}))el.setAttribute(k,v);group.appendChild(el);}
+}
+let last=0;
+function loop(t){const dt=Math.min(.05,Math.max(0,(t-prev)/1000));prev=t;advance(S,K,dt);if(t-last>=80){last=t;ui();map();}draw(t);requestAnimationFrame(loop);}
+ui();map();requestAnimationFrame(loop);
+</script></html>
