@@ -74,6 +74,14 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
 <div id="menu" class="ov off">
   <div class="card glass">
     <h1>Klamm</h1>
+    <nav class="menu-civilian-modes" aria-label="Weitere Spielmodi">
+      <span>SPIELMODI</span>
+      <div>
+        <a href="./flugschule/">Flugschule</a>
+        <a href="./ringwelt/">Ringwelt&nbsp;&amp; Ringlauf</a>
+        <a href="./mondstation/">Mondstation</a>
+      </div>
+    </nav>
     <p class="lede">Außenposten Horst, Sektor 7. Die Drohnen sind zurück.</p>
     <div class="prof num" id="prof"></div>
     <div class="seg" id="modes"><button data-m="0">Assist</button><button data-m="1">Winkel</button><button data-m="2">Acro</button></div>
@@ -299,6 +307,13 @@ body.race #fire,body.race #msl,body.race #nukeB,body.race #stat,body.race #cross
 body.rocket #fire,body.rocket #msl,body.rocket #nukeB,body.rocket #flrB,body.rocket #boost{display:none!important}
 </style>
 <style id="klamm-civilian-hud-layout">
+#menu .menu-civilian-modes{margin:12px 0 10px}
+#menu .menu-civilian-modes>span{display:block;margin-bottom:6px;color:#a9d9ff;font-size:10px;font-weight:700;letter-spacing:.10em}
+#menu .menu-civilian-modes>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#menu .menu-civilian-modes a{display:grid;place-items:center;box-sizing:border-box;min-height:44px;padding:5px 3px;border:1px solid #6ea0c5;border-radius:10px;background:rgba(33,67,97,.56);color:#eef9ff;font-size:clamp(10px,3.4vw,13px);font-weight:700;line-height:1.2;text-align:center;text-decoration:none;overflow-wrap:anywhere;touch-action:manipulation}
+#menu .menu-civilian-modes a:focus-visible{outline:2px solid #a9d9ff;outline-offset:2px}
+#menu .card .acts{position:static;margin:12px 0 0;padding:0;background:none}
+@media(max-width:360px){#menu .menu-civilian-modes a{font-size:10px}}
 /* Separate the civilian map, the flight keyboard help and the space UI. */
 #hud .flight-keys{display:none;position:absolute;left:calc(12px + var(--sl));bottom:calc(12px + var(--sb));max-width:min(284px,calc(100vw - 24px - var(--sl) - var(--sr)));margin:0;padding:9px 11px;z-index:1;pointer-events:auto;color:var(--t);font-size:12px;touch-action:pan-y}
 #hud .flight-keys summary{display:block;cursor:pointer;line-height:1.35}
