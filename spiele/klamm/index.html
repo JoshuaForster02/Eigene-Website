@@ -174,6 +174,18 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
     <button class="ib" id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="3.6" height="14" rx="1"/><rect x="13.9" y="5" width="3.6" height="14" rx="1"/></svg></button>
   </div>
   <canvas id="map" class="glass"></canvas>
+  <details class="flight-keys glass">
+    <summary>Tasten · <kbd>W/S</kbd> Schub · <kbd>A/D</kbd> Drehen · <kbd>↑↓←→</kbd> Lenken</summary>
+    <dl>
+      <dt><kbd>↑ / ↓</kbd></dt><dd>Nase runter / hoch</dd>
+      <dt><kbd>← / →</kbd></dt><dd>Rollen</dd>
+      <dt><kbd>Shift</kbd></dt><dd>Boost</dd>
+      <dt><kbd>N</kbd></dt><dd>Karte</dd>
+      <dt><kbd>C</kbd></dt><dd>Kamera</dd>
+      <dt><kbd>M</kbd></dt><dd>Flugmodus</dd>
+      <dt><kbd>Esc / P</kbd></dt><dd>Pause</dd>
+    </dl>
+  </details>
   <div id="stat" class="glass">
     <div class="s">Schild<div class="bar" id="sh"><i></i></div></div>
     <div class="s">Hülle<div class="bar" id="hl"><i></i></div></div>
@@ -285,6 +297,47 @@ body.race #fire,body.race #msl,body.race #nukeB,body.race #stat,body.race #cross
 .rbtns button{height:46px;min-width:86px;padding:0 12px;border-radius:14px;border:1px solid var(--l);background:var(--g);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font-size:12px;font-weight:650}
 #rStage{border-color:var(--a);color:var(--a)}
 body.rocket #fire,body.rocket #msl,body.rocket #nukeB,body.rocket #flrB,body.rocket #boost{display:none!important}
+</style>
+<style id="klamm-civilian-hud-layout">
+/* Separate the civilian map, the flight keyboard help and the space UI. */
+#hud .flight-keys{display:none;position:absolute;left:calc(12px + var(--sl));bottom:calc(12px + var(--sb));max-width:min(284px,calc(100vw - 24px - var(--sl) - var(--sr)));margin:0;padding:9px 11px;z-index:1;pointer-events:auto;color:var(--t);font-size:12px;touch-action:pan-y}
+#hud .flight-keys summary{display:block;cursor:pointer;line-height:1.35}
+#hud .flight-keys summary:focus-visible{outline:2px solid #a9d9ff;outline-offset:3px;border-radius:3px}
+#hud .flight-keys dl{display:grid;grid-template-columns:max-content 1fr;gap:5px 10px;margin:9px 0 0;max-height:min(192px,35vh);overflow:auto}
+#hud .flight-keys dt,#hud .flight-keys dd{margin:0}#hud .flight-keys dd{color:var(--m)}
+#hud .flight-keys kbd{font-family:inherit;font-weight:650;white-space:nowrap;color:#a9d9ff}
+@media(any-pointer:fine){#hud .flight-keys{display:block}}
+@media(max-width:1100px){#hud .flight-keys{bottom:calc(72px + var(--sb));max-width:min(246px,calc(100vw - 24px - var(--sl) - var(--sr)))}}
+@media(max-width:820px){
+ #hud .tc{left:calc(12px + var(--sl));right:calc(104px + var(--sr));top:calc(74px + var(--st));transform:none;max-width:480px;flex-wrap:wrap;gap:6px 10px;padding:7px 10px}
+ #hud #map{width:88px;height:88px}
+}
+body:has(#bigmap:not(.off)) #hud .flight-keys{visibility:hidden}
+body:has(#space:not(.off),#warpHud:not(.off)) #hud{opacity:0;visibility:hidden;transition:none;pointer-events:none}
+body:has(#space:not(.off),#warpHud:not(.off)) #bigmap{visibility:hidden;pointer-events:none}
+#warpHud.off{display:none}
+#warpHud:not(.off){
+ display:grid;align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ grid-template-rows:auto minmax(0,1fr) auto auto;
+ column-gap:10px;row-gap:7px;box-sizing:border-box;
+ padding:calc(12px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl))
+}
+#warpHud .warp-readout,#warpHud .warp-target,#warpHud .warp-controls,#warpHud .warp-exit{position:static;transform:none;box-sizing:border-box}
+#warpHud .warp-readout{grid-area:1/1;width:min(205px,100%)}
+#warpHud .warp-target{grid-area:1/2;justify-self:end;width:min(310px,100%)}
+#warpHud .warp-controls{grid-area:3/1/4/3;justify-self:center;max-width:100%}
+#warpHud .warp-exit{grid-area:4/1/5/3;justify-self:end}
+@media(max-width:380px){#warpHud:not(.off){column-gap:6px;padding-left:calc(7px + var(--sl));padding-right:calc(7px + var(--sr))}
+ #warpHud .warp-target,#warpHud .warp-readout{padding:8px}
+ #warpHud .warp-target-row{gap:3px}
+ #warpHud .warp-target-row button{width:22px}
+ #warpHud .warp-target-row strong{font-size:15px}}
+@media(max-height:420px){
+ #warpHud .warp-speed{margin:6px 0}
+ #warpHud .warp-status{margin-top:5px;padding-top:4px}
+ #warpHud .warp-pad{grid-template-rows:repeat(2,32px)}
+ #warpHud .warp-jump{height:68px}
+ #warpHud .warp-exit{padding-top:6px;padding-bottom:6px}}
 </style>
 <div id="rhud">
   <div class="tl glass"><div class="mt"><b>Raumfahrt</b> · <span id="rMis"></span></div><div id="rStg" style="font-size:14px;font-weight:600;margin-top:2px"></div><div id="rHint"></div></div>
