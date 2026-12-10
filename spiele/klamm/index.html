@@ -88,22 +88,23 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
 })();</script>
 <div id="menu" class="ov off">
   <div class="card glass">
-    <h1>Klamm</h1>
-    
-    <p class="lede">Außenposten Horst, Sektor 7. Die Drohnen sind zurück.</p>
+    <header class="flight-title"><span>SEKTOR 07 <i></i> AUSSENPOSTEN HORST</span><h1>Clam</h1></header>
     <div class="prof num" id="prof"></div>
-    <div class="seg" id="modes"><button data-m="0">Assist</button><button data-m="1">Winkel</button><button data-m="2">Acro</button></div>
-    <p class="hint" id="mhint"></p>
-    <div class="acts"><button id="resume" class="pri" hidden>Weiter</button><button id="bCamp" class="pri">Kampagne</button><button id="bRace">Zeitfahren</button></div>
+    <div class="acts flight-entries"><button id="resume" class="pri" hidden>Flug fortsetzen</button><button id="bCamp" class="pri"><b>Kampagne</b><small>Zum Hangar</small></button><button id="bRace"><b>Zeitfahren</b><small>14 Tore durch den Canyon</small></button></div>
     <p class="best num" id="bestM"></p>
     <div class="row"><label for="raceCraft">Flugzeug fürs Zeitfahren</label><select id="raceCraft"><option value="current">Aus dem Hangar</option><option value="ranger">Ranger · Erkundungsflieger</option></select></div>
+    <details id="flightSetup"><summary>Flugoptionen</summary>
+    <div class="seg" id="modes"><button data-m="0">Assist</button><button data-m="1">Winkel</button><button data-m="2">Acro</button></div>
+    <p class="hint" id="mhint"></p>
+    <div class="row"><span>Pfeil ↑ hebt die Nase</span><button class="tog" id="pitchPref" aria-pressed="false" aria-label="Pfeil nach oben hebt die Nase">Aus</button></div>
     <div class="row"><span>Auto-Feuer bei Touch</span><button class="tog" id="bAF"></button></div>
     <div class="row"><span>Ruhige Kamera</span><button class="tog" id="bSteady" type="button" aria-label="Ruhige Kamera" aria-pressed="true">An</button></div>
     <div class="row"><span>Grafik</span><div class="seg" id="gq" style="width:230px"><button data-q="0">Niedrig</button><button data-q="1">Mittel</button><button data-q="2">Hoch</button></div></div>
+    </details>
     <details><summary>Steuerung</summary>
       <div class="ctl">
         <h4>Touch</h4><b>Linker Daumen</b><span>Schub bzw. Steigen, Gieren</span><b>Rechter Daumen</b><span>Nicken und Rollen</span><b>Feuer · Rakete · Boost</b><span>Tasten rechts; Auto-Feuer schießt, sobald ein Ziel im Visier ist</span>
-        <h4>Tastatur und Maus</h4><b>W / S</b><span>Schub</span><b>A / D</b><span>Gieren</span><b>Pfeiltasten</b><span>Nicken (↑ = Nase runter) und Rollen</span><b>Leertaste / Klick</b><span>Pulskanone</span><b>F</b><span>Rakete (erst Ziel erfassen)</span><b>Shift</b><span>Boost</span><b>N · C · M · Esc</b><span>Karte · Kamera · Flugmodus · Pause</span>
+        <h4>Tastatur und Maus</h4><b>W / S</b><span>Schub</span><b>A / D</b><span>Gieren</span><b>Pfeiltasten</b><span id="pitchHelp">Nicken (↑ = Nase runter) und Rollen</span><b>Leertaste / Klick</b><span>Pulskanone</span><b>F</b><span>Rakete (erst Ziel erfassen)</span><b>Shift</b><span>Boost</span><b>N · C · M · Esc</b><span>Karte · Kamera · Flugmodus · Pause</span>
         <h4>Gamepad</h4><b>Mode 2</b><span>RT Feuer, RB Rakete, LT Boost, Y Kamera, Select Karte</span>
         <h4>Spiel</h4><b>Horst</b><span>auf dem Pad landen: reparieren, nachladen, Upgrades kaufen</span><b>Jetflug</b><span>ab etwa 100 km/h schwenken die Rotoren nach vorn</span><b>Boost laden</b><span>dicht am Fels fliegen, Tore oder Schrott einsammeln</span><b>Bremsen</b><span>im Jetflug Schub ganz zurück</span><b>Nachtfalke</b><span>Hyperschall-Jet: Turbofan, Nachbrenner, Ramjet ab Mach 2, Scramjet ab Mach 4,5 im Korridor 15–120 kPa. Schub bleibt stehen, wo du ihn lässt. Zu schnell zu tief überhitzt die Hülle</span><b>Täuschkörper</b><span>X bzw. Flares: lenkt anfliegende Raketen ab</span><b>Raketenbau</b><span>im Hangar: Antrieb, Tank, Suchkopf, Gefechtskopf und Steuerung frei kombinieren</span><b>Sprengkopf</b><span>G bzw. A-Rak.: hebt Krater aus und zerstört alles im Umkreis</span>
       </div>
@@ -114,18 +115,18 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
 </div>
 <div id="hangar" class="ov off">
   <div class="card glass">
-    <h2>Horst · Hangar</h2>
+    <header class="flight-title"><span>SEKTOR 07 <i></i> GELANDET</span><h2>Horst</h2></header>
     
     <p class="lede" id="hMsg"></p>
     <div class="prof num" id="hProf"></div>
-    <div class="brief"><b id="hTit"></b><p id="hTxt"></p><div class="rw" id="hRw"></div></div>
+    <div class="brief runway-brief"><small>NÄCHSTE MISSION</small><b id="hTit"></b><p id="hTxt"></p><div class="rw" id="hRw"></div></div>
     <details><summary>Upgrades</summary><div class="ups" id="ups"></div></details>
     <details id="hangarLoadout"><summary>Raketenbau</summary><p class="loadout-note">Hier änderst du nur die Ausrüstung im Spiel. Abheben startest du separat.</p><div id="rkb"></div></details>
     <div class="seg" id="craft" style="grid-template-columns:1fr 1fr;margin:12px 0 10px"><button data-c="vtol">Reiher · VTOL</button><button data-c="jet">Nachtfalke · Hyperschall</button></div>
-    <div class="acts"><button id="hMenu">Menü</button><button id="hWalk" type="button">Aussteigen</button><button id="hGo" class="pri">Abheben</button></div>
+    <div class="acts hangar-actions"><button id="hMenu">Menü</button><button id="hWalk" type="button">Aussteigen</button><button id="hGo" class="pri">Abheben</button></div>
   </div>
 </div>
-<section id="walkHud" hidden aria-label="Zu Fuß am Horst"><div class="glass"><strong id="walkPlace">Horst · Landeplattform</strong><small>WASD oder Pfeiltasten · Esc zum Hangar</small><button id="walkBack" type="button">Zum Hangar</button></div><div class="walkPad" role="group" aria-label="Zu Fuß steuern"><button data-walk="up" aria-label="Vorwärts">↑</button><button data-walk="left" aria-label="Links">←</button><button data-walk="down" aria-label="Rückwärts">↓</button><button data-walk="right" aria-label="Rechts">→</button></div></section>
+<section id="walkHud" hidden aria-label="Zu Fuß am Horst"><div class="glass"><strong id="walkPlace">Horst · Landeplattform</strong><small>WASD oder Pfeiltasten · Esc zum Hangar</small><button id="walkView" aria-pressed="false" hidden type="button">Panorama</button> <button id="walkBoard" hidden type="button">Einsteigen</button> <button id="walkBack" type="button">Zum Hangar</button></div><div class="walkPad" role="group" aria-label="Zu Fuß steuern"><button data-walk="up" aria-label="Vorwärts">↑</button><button data-walk="left" aria-label="Links">←</button><button data-walk="down" aria-label="Rückwärts">↓</button><button data-walk="right" aria-label="Rechts">→</button></div></section>
 <div id="bigmap" class="ov off"><div class="mapwrap glass"><canvas id="bm"></canvas><button class="tog" id="bmZoom" style="position:absolute;left:18px;top:18px">Region</button><button class="ib" id="bmClose" aria-label="Karte schließen">✕</button></div></div>
 
 <style>
@@ -197,7 +198,7 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
   <details class="flight-keys glass">
     <summary>Tasten · <kbd>W/S</kbd> Schub · <kbd>A/D</kbd> Drehen · <kbd>↑↓←→</kbd> Lenken</summary>
     <dl>
-      <dt><kbd>↑ / ↓</kbd></dt><dd>Nase runter / hoch</dd>
+      <dt><kbd>↑ / ↓</kbd></dt><dd id="pitchKeyText">Nase runter / hoch</dd>
       <dt><kbd>← / →</kbd></dt><dd>Rollen</dd>
       <dt><kbd>Shift</kbd></dt><dd>Boost</dd>
       <dt><kbd>N</kbd></dt><dd>Karte</dd>
@@ -321,6 +322,16 @@ body.rocket #fire,body.rocket #msl,body.rocket #nukeB,body.rocket #flrB,body.roc
 [hidden][inert]{display:none!important}
 #hangarLoadout summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:8px 10px;background:rgba(255,255,255,.05);border-radius:8px;color:var(--t);touch-action:manipulation;cursor:pointer}
 #hangarLoadout .loadout-note{color:var(--m);margin:10px 0}
+.ov.off{visibility:hidden}
+.flight-title{padding:1px 0 12px}.flight-title span,.runway-brief small{display:flex;align-items:center;gap:8px;color:#bed3dc;font-size:10px;font-weight:720;letter-spacing:.13em}
+.flight-title i{width:3px;height:3px;border-radius:50%;background:#ffc477}.flight-title h1,.flight-title h2{margin:2px 0 0;font-weight:720;letter-spacing:-.06em}
+.flight-title h1{font-size:clamp(46px,10vw,76px);line-height:.98}.flight-title h2{font-size:clamp(36px,8vw,54px);line-height:1}
+:is(#menu,#hangar) .card{background:linear-gradient(145deg,rgba(18,30,39,.91),rgba(8,12,16,.91));border-color:#8194a556;box-shadow:0 24px 80px #0007}
+#menu .flight-entries>button{height:auto;min-height:64px;text-align:left;padding:9px 12px}#menu .flight-entries>button small{display:block;font-weight:500;line-height:1.2;opacity:.82;margin-top:3px}
+#resume{grid-column:1/-1}
+.hangar-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.hangar-actions button{height:auto;min-height:48px;line-height:1.15;padding:6px;overflow-wrap:anywhere;font-size:13px}
+.runway-brief{border-left:2px solid #e6a650;padding-left:13px}.runway-brief small{color:#f2c385;margin-bottom:5px}
+#flightSetup .seg{margin-top:8px}
 #walkHud{position:fixed;inset:0;pointer-events:none;z-index:20}
 #walkHud>.glass{position:absolute;top:calc(12px + var(--st));left:calc(12px + var(--sl));padding:10px 12px;max-width:90vw}
 #walkHud small{display:block;color:var(--m);margin-top:4px}
@@ -1056,10 +1067,31 @@ function colStruct(s){for(const c of COLS){if(s.p.y<c.y0-1||s.p.y>c.y1+1)continu
 
 /* ---------- World: outpost, relays, wrecks, nest, map ---------- */
 const M_=(c,r=.8,m=.2)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),glowB=c=>new THREE.MeshBasicMaterial({color:c});
+function mkRanger(){
+ const g=new THREE.Group(),paint=new THREE.MeshPhysicalMaterial({color:0xc2cbd0,metalness:.45,roughness:.36,clearcoat:.24}),
+ dark=new THREE.MeshStandardMaterial({color:0x242c32,metalness:.65,roughness:.48}),
+ glass=new THREE.MeshPhysicalMaterial({color:0x102e3d,metalness:.68,roughness:.09,clearcoat:1}),
+ light=new THREE.MeshBasicMaterial({color:0x71d9ff}),rearM=new THREE.MeshBasicMaterial({color:0x191f24});
+ const mesh=(geo,mat,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+ const outline=new THREE.Shape();outline.moveTo(0,5.9);outline.lineTo(1.05,5.2);outline.lineTo(2.2,3.8);outline.lineTo(3.35,1.3);outline.lineTo(4.5,-1.7);outline.lineTo(4,-4.1);outline.lineTo(1.65,-4.65);outline.lineTo(-1.65,-4.65);outline.lineTo(-4,-4.1);outline.lineTo(-4.5,-1.7);outline.lineTo(-3.35,1.3);outline.lineTo(-2.2,3.8);outline.lineTo(-1.05,5.2);outline.closePath();
+ const hull=new THREE.ExtrudeGeometry(outline,{depth:.68,bevelEnabled:true,bevelThickness:.19,bevelSize:.18,bevelSegments:2});hull.rotateX(-Math.PI/2);mesh(hull,paint,0,-.43,0);
+ const canopy=mesh(new THREE.SphereGeometry(1,20,12),glass,0,.42,-2.05);canopy.scale.set(1.21,.46,1.56);
+ mesh(new THREE.BoxGeometry(.14,.07,2.8),dark,0,.8,-2.06);
+ for(const sign of [-1,1]){
+  const chine=mesh(new THREE.BoxGeometry(.22,.3,4.7),dark,sign*2.7,.34,-.06);chine.rotation.y=sign*.33;
+  const wingMark=mesh(new THREE.BoxGeometry(.12,.08,2.3),light,sign*3.49,.18,2.45);wingMark.rotation.y=-sign*.08;
+  const tail=mesh(new THREE.BoxGeometry(1.1,.94,2.7),dark,sign*2.64,.04,2.3);tail.rotation.x=-.04;
+  mesh(new THREE.BoxGeometry(.83,.28,.09),rearM,sign*2.64,.02,3.7);
+  mesh(new THREE.BoxGeometry(.45,.24,2.4),dark,sign*1.17,-.67,1);
+ }
+ mesh(new THREE.BoxGeometry(1.6,.12,.08),light,0,.3,4.62);
+ const strobe=mesh(new THREE.SphereGeometry(.055,8,6),light,0,.9,1.34);strobe.castShadow=false;
+ return{g,nac:[],fans:[new THREE.Group(),new THREE.Group()],glows:[rearM],rearM,strobe,cd:17,fpv:new V3(0,.82,-2.95),tip:4.5}
+}
 const baseBeacons=[];
 let walkWorld=null,walker=null,wingman=null;
 const walkHeld=new Map(),walkPos=new V3(5,0,6),walkEye=new V3(),walkFocus=new V3(),wingPos=new V3();
-const walkHud=$('walkHud'),walkPlace=$('walkPlace');
+const walkHud=$('walkHud'),walkPlace=$('walkPlace'),walkView=$('walkView'),walkBoard=$('walkBoard');let panorama=false,walkCamReady=false;walkView.onclick=()=>{panorama=!panorama;walkView.setAttribute('aria-pressed',String(panorama));walkView.textContent=panorama?'Zur Figur':'Panorama'};
 function buildWalkDeck(g){
  walkWorld=g;
  const shell=M_(0xe7edf1,.55,.18),trim=M_(0x354653,.64,.18),lamp=glowB(new THREE.Color(.35,1.3,1.65));
@@ -1082,13 +1114,13 @@ function buildWalkDeck(g){
 function startWalk(){
  if(state!=='hangar'||!walker)return;
  for(const key in K)K[key]=false;
- walkHeld.clear();walkPos.set(5,.51,6);walker.visible=true;
+ walkHeld.clear();walkCamReady=false;panorama=false;walkView.textContent='Panorama';walkView.setAttribute('aria-pressed','false');walkPos.set(5,.51,6);walker.visible=true;S_.g.visible=true;
  $('hangar').classList.add('off');walkHud.hidden=false;state='walk';walkStep(0);
 }
 function stopWalk(){
  if(state!=='walk')return;
  walkHeld.clear();for(const key in K)K[key]=false;
- walker.visible=false;walkHud.hidden=true;openHangar('Zurück im Hangar.');
+ walker.visible=false;S_.g.visible=camMode!==1;walkHud.hidden=true;openHangar('Zurück im Hangar.');
 }
 function walkStep(dt){
  const held=key=>[...walkHeld.values()].includes(key);
@@ -1099,9 +1131,16 @@ function walkStep(dt){
  walker.position.copy(walkPos);if(dx||dz)walker.rotation.y=Math.atan2(-dx,dz);
  const label=walkPos.z>29?'Horst · Aussichtslounge':walkPos.z>13?'Horst · Verbindungssteg':'Horst · Landeplattform';
  if(walkPlace.textContent!==label)walkPlace.textContent=label;
- walkEye.copy(walkPos).add(walkFocus.set(0,2.6,-4.8));walkWorld.localToWorld(walkEye);
- walkFocus.copy(walkPos);walkFocus.y+=1.25;walkWorld.localToWorld(walkFocus);
- cam.position.copy(walkEye);cam.up.set(0,1,0);cam.lookAt(walkFocus);
+ const atPad=walkPos.z<=13;walkBoard.hidden=!atPad;walkView.hidden=walkPos.z<=29;
+ if(walkView.hidden&&panorama){panorama=false;walkView.textContent='Panorama';walkView.setAttribute('aria-pressed','false')}
+ walkEye.copy(walkPos).add(walkFocus.set(panorama?-1.5:0,panorama?1.65:2.6,panorama?.3:-4.8));walkWorld.localToWorld(walkEye);
+ walkFocus.set(walkPos.x+(panorama?-30:0),walkPos.y+(panorama?2.3:1.25),walkPos.z+(panorama?6:0));walkWorld.localToWorld(walkFocus);
+ if(atPad){
+  walkEye.set(walkPos.x+9,walkPos.y+4,walkPos.z+6);walkWorld.localToWorld(walkEye);
+  walkFocus.lerp(S_.g.position,.58);walkFocus.y+=.65;
+ }
+ if(!walkCamReady||dt===0){cam.position.copy(walkEye);walkCamReady=true}else cam.position.lerp(walkEye,1-Math.exp(-11*dt));
+ cam.up.set(0,1,0);cam.lookAt(walkFocus);
 }
 function updateWingman(dt){
  if(!wingman)return;
@@ -1113,7 +1152,7 @@ function updateWingman(dt){
  wingman.quaternion.slerp(ship.q,1-Math.exp(-dt*3));
 }
 $('hangarLoadout').addEventListener('toggle',event=>{const panel=event.currentTarget;if(panel.open&&state==='hangar')panel.querySelector('summary').scrollIntoView({block:'start',behavior:'instant'})});
-$('hWalk').onclick=startWalk;$('walkBack').onclick=stopWalk;
+$('hWalk').onclick=startWalk;$('walkBack').onclick=stopWalk;walkBoard.onclick=stopWalk;
 walkHud.querySelectorAll('[data-walk]').forEach(button=>{
  button.addEventListener('pointerdown',e=>{walkHeld.set(e.pointerId,button.dataset.walk);try{button.setPointerCapture(e.pointerId)}catch{}});
  for(const t of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(t,e=>walkHeld.delete(e.pointerId));
@@ -1368,6 +1407,10 @@ function updDefense(dt){if(!COMBAT)return;defT-=dt;
 
 /* ---------- Input ---------- */
 const K={};
+let positivePitch=store.get("klamm-arrow-up-climb")==="1";
+const pitchPref=$('pitchPref');
+function showPitchPref(){pitchPref.textContent=positivePitch?"An":"Aus";pitchPref.setAttribute("aria-pressed",String(positivePitch));$("pitchKeyText").textContent=positivePitch?"Nase hoch / runter":"Nase runter / hoch";$("pitchHelp").textContent=positivePitch?"Nicken (↑ = Nase hoch) und Rollen":"Nicken (↑ = Nase runter) und Rollen"}
+pitchPref.onclick=()=>{positivePitch=!positivePitch;store.set("klamm-arrow-up-climb",positivePitch?"1":"0");showPitchPref()};showPitchPref();
 addEventListener('keydown',e=>{if(state==='warp'){warpKeydown(e);return}if(e.repeat)return;K[e.code]=true;
  if(state==='walk'){if(e.code==='Escape')stopWalk();if(e.code==='Escape'||e.code.startsWith('Arrow'))e.preventDefault();return}
  if(state==='map'&&(e.code==='KeyN'||e.code==='Escape')){closeMap();return}
@@ -1392,7 +1435,7 @@ addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!document.body.cl
 const expo=(v,e)=>v*(1-e)+v*v*v*e,dz=v=>Math.abs(v)<.08?0:(v-Math.sign(v)*.08)/.92;
 let gpPrev=[];
 function gather(dt){
- const tg={thr:(K.KeyW?1:0)-(K.KeyS?1:0),yaw:(K.KeyD?1:0)-(K.KeyA?1:0),pitch:(K.ArrowUp?1:0)-(K.ArrowDown?1:0),roll:(K.ArrowRight?1:0)-(K.ArrowLeft?1:0)};
+ const tg={thr:(K.KeyW?1:0)-(K.KeyS?1:0),yaw:(K.KeyD?1:0)-(K.KeyA?1:0),pitch:((K.ArrowUp?1:0)-(K.ArrowDown?1:0))*(positivePitch?-1:1),roll:(K.ArrowRight?1:0)-(K.ArrowLeft?1:0)};
  for(const k in kax){const d=tg[k]-kax[k];kax[k]+=clamp(d,-dt*3.5,dt*3.5)}
  const tz=v=>Math.abs(v)<.12?0:(v-Math.sign(v)*.12)/.88;const o={thr:kax.thr+tz(-stL.y),yaw:kax.yaw+tz(stL.x),pitch:kax.pitch+tz(-stR.y),roll:kax.roll+tz(stR.x),boost:!!(K.ShiftLeft||K.ShiftRight||boostT),fire:!!(K.Space||K.KeyJ||fireT||mouseFire),msl:!!(K.KeyF||K.KeyK||mslT)};
  const gps=navigator.getGamepads?navigator.getGamepads():[];const gp=[...gps].find(g=>g&&g.connected);
@@ -1998,7 +2041,7 @@ setLoad('Erzeuge Canyon…',.08);await new Promise(r=>setTimeout(r,30));
 await genWorld();await genFar();await genEcho();
 setLoad('Baue Außenposten, Station Echo und Nest…',.93);await new Promise(r=>setTimeout(r,0));
 buildMapImg();buildFarImg();buildBase();buildPlanet();buildDefense();buildRelays();buildWrecks();buildNest();buildEcho();buildFactories();buildMother();mkClouds();buildRiver();buildSnow();applySaveWorld();stats();
-VT=mkShip();Object.assign(VT,{cd:15,fpv:new V3(0,.6,-1.9),tip:5.9});scene.add(VT.g);JET=mkJet();scene.add(JET.g);RANGER=mkShip(true);Object.assign(RANGER,{cd:16,fpv:new V3(0,.65,-1.9),tip:6});scene.add(RANGER.g);wingman=mkShip(true).g;wingman.visible=false;scene.add(wingman);S_=VT;setCraft(save.craft==='jet'?'jet':'vtol');mkGhost();mkGates();for(const g of gates)g.m.visible=false;
+VT=mkShip();Object.assign(VT,{cd:15,fpv:new V3(0,.6,-1.9),tip:5.9});scene.add(VT.g);JET=mkJet();scene.add(JET.g);RANGER=mkRanger();scene.add(RANGER.g);wingman=mkShip(true).g;wingman.visible=false;scene.add(wingman);S_=VT;setCraft(save.craft==='jet'?'jet':'vtol');mkGhost();mkGates();for(const g of gates)g.m.visible=false;
 placeAt(BI,false);setMode(mode);setAF(autoFire);setQ(QL);
 state='menu';$('load').classList.add('off');showMenu(false);
 requestAnimationFrame(loop);
