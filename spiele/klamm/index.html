@@ -70,7 +70,28 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
 .mapwrap canvas{width:100%;height:100%;display:block;border-radius:12px}
 .mapwrap .ib{position:absolute;right:18px;top:18px}
 </style>
-<div id="load" class="ov"><div class="card glass"><h1>Klamm</h1><p class="lede" id="lt">Lade Engine…</p><div class="lbar"><i id="lp"></i></div></div></div>
+<div id="load" class="ov"><div class="card glass"><h1>Klamm</h1><p class="lede" id="lt">3D wird geladen …</p><nav class="menu-civilian-modes" aria-label="Spielmodi ohne 3D starten">
+  <span>DIREKT SPIELEN</span><div>
+    <a href="./flugschule/">Flugschule</a>
+    <a href="./ringwelt/">Ringwelt &amp; Ringlauf</a>
+    <a href="./mondstation/">Mondstation</a>
+  </div>
+</nav><p class="hint" id="webglFallbackStatus" role="status">Die drei Spielmodi starten auch ohne 3D.</p><div class="lbar"><i id="lp"></i></div></div></div>
+<script>(()=>{
+ const overlay=document.getElementById('load'),hint=document.getElementById('webglFallbackStatus');
+ if(!overlay||!hint)return;
+ const stillLoading=()=>!overlay.classList.contains('off');
+ let failed=false;
+ const markFailure=error=>{
+  if(failed||!stillLoading()||!/webgl|error creating.*context/i.test(String(error??'')))return;
+  failed=true;hint.textContent='3D konnte nicht gestartet werden. Die drei Spielmodi funktionieren trotzdem.';
+ };
+ window.addEventListener('error',e=>markFailure(e.message||e.error?.message));
+ window.addEventListener('unhandledrejection',e=>markFailure(e.reason?.message||e.reason));
+ window.setTimeout(()=>{
+  if(!failed&&stillLoading())hint.textContent='3D lädt noch. Die drei Spielmodi kannst du schon starten.';
+ },10000);
+})();</script>
 <div id="menu" class="ov off">
   <div class="card glass">
     <h1>Klamm</h1>
@@ -315,13 +336,13 @@ body.race #fire,body.race #msl,body.race #nukeB,body.race #stat,body.race #cross
 body.rocket #fire,body.rocket #msl,body.rocket #nukeB,body.rocket #flrB,body.rocket #boost{display:none!important}
 </style>
 <style id="klamm-civilian-hud-layout">
-:is(#menu,#hangar) .menu-civilian-modes{margin:12px 0 10px}
-:is(#menu,#hangar) .menu-civilian-modes>span{display:block;margin-bottom:6px;color:#a9d9ff;font-size:10px;font-weight:700;letter-spacing:.10em}
-:is(#menu,#hangar) .menu-civilian-modes>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-:is(#menu,#hangar) .menu-civilian-modes a{display:grid;place-items:center;box-sizing:border-box;min-height:44px;padding:5px 3px;border:1px solid #6ea0c5;border-radius:10px;background:rgba(33,67,97,.56);color:#eef9ff;font-size:clamp(10px,3.4vw,13px);font-weight:700;line-height:1.2;text-align:center;text-decoration:none;overflow-wrap:anywhere;touch-action:manipulation}
-:is(#menu,#hangar) .menu-civilian-modes a:focus-visible{outline:2px solid #a9d9ff;outline-offset:2px}
+:is(#menu,#hangar,#load) .menu-civilian-modes{margin:12px 0 10px}
+:is(#menu,#hangar,#load) .menu-civilian-modes>span{display:block;margin-bottom:6px;color:#a9d9ff;font-size:10px;font-weight:700;letter-spacing:.10em}
+:is(#menu,#hangar,#load) .menu-civilian-modes>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+:is(#menu,#hangar,#load) .menu-civilian-modes a{display:grid;place-items:center;box-sizing:border-box;min-height:44px;padding:5px 3px;border:1px solid #6ea0c5;border-radius:10px;background:rgba(33,67,97,.56);color:#eef9ff;font-size:clamp(10px,3.4vw,13px);font-weight:700;line-height:1.2;text-align:center;text-decoration:none;overflow-wrap:anywhere;touch-action:manipulation}
+:is(#menu,#hangar,#load) .menu-civilian-modes a:focus-visible{outline:2px solid #a9d9ff;outline-offset:2px}
 #menu .card .acts{position:static;margin:12px 0 0;padding:0;background:none}
-@media(max-width:360px){:is(#menu,#hangar) .menu-civilian-modes a{font-size:10px}}
+@media(max-width:360px){:is(#menu,#hangar,#load) .menu-civilian-modes a{font-size:10px}}
 /* Separate the civilian map, the flight keyboard help and the space UI. */
 #hud .flight-keys{display:none;position:absolute;left:calc(12px + var(--sl));bottom:calc(12px + var(--sb));max-width:min(284px,calc(100vw - 24px - var(--sl) - var(--sr)));margin:0;padding:9px 11px;z-index:1;pointer-events:auto;color:var(--t);font-size:12px;touch-action:pan-y}
 #hud .flight-keys summary{display:block;cursor:pointer;line-height:1.35}

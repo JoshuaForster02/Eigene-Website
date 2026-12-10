@@ -1,7 +1,7 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KLAMM // Ringwelt</title><style>
 :root{color-scheme:dark;font-family:system-ui;--ice:#9de8ff;--gold:#ffdaa1}*{box-sizing:border-box}body{margin:0;background:#070b1b;color:#f1faff;min-height:100dvh}canvas{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:-1}.shell{max-width:940px;margin:auto;padding:10px 12px;display:grid;gap:10px}header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.brand{font:700 13px monospace;letter-spacing:.17em;color:var(--ice)}nav{display:flex;gap:5px;flex-wrap:wrap}button{min-height:44px;background:#101e3b;color:#f2feff;border:1px solid #66bbd9a1;border-radius:9px;padding:8px 12px;font:650 13px system-ui;cursor:pointer;touch-action:none}button[aria-pressed=true]{background:#b5f4ff;color:#10233b}button:focus-visible{outline:3px solid #fff;outline-offset:2px}.hud{width:min(100%,390px);padding:12px 15px;background:#081327e8;border:1px solid #386783;border-radius:13px;box-shadow:0 10px 48px #03081180}.hud h1{font-size:clamp(25px,6vw,45px);line-height:.98;margin:1px 0 4px}.tag{font:700 11px monospace;letter-spacing:.13em;color:var(--gold)}.stats{display:flex;gap:12px;flex-wrap:wrap;padding:8px 0}.stats output{font:700 14px monospace;color:var(--ice)}#hint{font-size:13px;min-height:2.6em;margin:3px 0;color:#e1f1fd}.map{position:fixed;right:12px;bottom:12px;width:158px;background:#071122df;padding:8px;border-radius:10px;border:1px solid #386783}.map svg{width:100%;height:88px;display:block}.touch{position:fixed;left:10px;bottom:max(8px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,48px);gap:4px}.touch button{padding:4px;font-size:17px}.touch .held{background:var(--ice);color:#14243d}#resume{margin-left:4px}@media(max-width:430px){.map{width:112px}.map svg{height:62px}.shell{gap:4px}.hud{padding:7px 10px;width:min(100%,335px)}.hud h1{font-size:24px}.stats{padding:4px 0}} 
-</style><canvas id="c" aria-hidden="true"></canvas><main class="shell"><header><a class="brand" href="../" style="color:#9de8ff">← Zurück zu KLAMM</a><nav aria-label="Modi"><button id="explore" aria-pressed="true">Erkunden</button><button id="race" aria-pressed="false">Ringlauf</button></nav></header><section class="hud"><span class="tag" id="tag">FIKTIVE RINGWELT / LUMA</span><h1 id="title">RINGWELT</h1><div class="stats"><output id="metric">0/5 Dogtags</output><output id="status">FREIER FLUG</output></div><p id="hint" role="status">Fünf leuchtende Piloten-Dogtags sammeln. Pfeile/WASD oder Touch lenken.</p><div><button id="restart">Neustart</button><button id="resume">Pause</button><button id="motion" aria-pressed="false">Bewegung ↓</button></div></section></main>
-<div class="touch"><button data-k="left" aria-label="Links">◀</button><button data-k="right" aria-label="Rechts">▶</button><button data-k="up" aria-label="Hoch">▲</button><button data-k="down" aria-label="Runter">▼</button></div>
+#crew{position:fixed;right:12px;bottom:12px;width:min(44vw,260px);padding:8px 11px;background:#081327e8;border:1px solid #4f8198;border-radius:11px;color:#d9f6ff;line-height:1.42;font:600 12px monospace}#crew[hidden]{display:none}#crew p{margin:4px 0}#crew button{font-size:11px;padding:5px;min-height:38px}#crewAI{color:#b6fdd4}.map[hidden]{display:none}</style><canvas id="c" aria-hidden="true"></canvas><main class="shell"><header><a class="brand" href="../" style="color:#9de8ff">← Zurück zu KLAMM</a><nav aria-label="Modi"><button id="explore" aria-pressed="true">Erkunden</button><button id="race" aria-pressed="false">Ringlauf</button><button id="aboard" aria-pressed="false">An Bord</button></nav></header><section class="hud"><span class="tag" id="tag">FIKTIVE RINGWELT / LUMA</span><h1 id="title">RINGWELT</h1><div class="stats"><output id="metric">0/5 Dogtags</output><output id="status">FREIER FLUG</output></div><p id="hint" role="status">Fünf leuchtende Piloten-Dogtags sammeln. Pfeile/WASD oder Touch lenken.</p><div><button id="restart">Neustart</button><button id="resume">Pause</button><button id="motion" aria-pressed="false">Bewegung ↓</button></div></section></main>
+<aside id="crew" aria-label="Bordsysteme" hidden><span class="tag">BORD-KI · ADA</span><p id="crewStats"></p><p id="crewAI" role="status"></p><button id="interact">Interagieren · E</button><button id="pilot">Zum Pilotensitz</button></aside><div class="touch"><button data-k="left" aria-label="Links">◀</button><button data-k="right" aria-label="Rechts">▶</button><button data-k="up" aria-label="Hoch">▲</button><button data-k="down" aria-label="Runter">▼</button></div>
 <aside class="map"><span class="tag" id="mapLabel">SEKTORKARTE</span><svg id="radar" viewBox="0 0 120 82" role="img" aria-label="Fiktive Karte"><ellipse cx="60" cy="43" rx="49" ry="26" fill="none" stroke="#65b1dc88"/><ellipse cx="60" cy="43" rx="34" ry="17" fill="none" stroke="#65b1dc55"/><g id="mapDots"></g></svg></aside>
 <script>
 const $=i=>document.getElementById(i),g=$('c').getContext('2d'), svgNS='http://www.w3.org/2000/svg';
@@ -16,6 +16,35 @@ const known=validBadges(loadData(progressKey,[]));let best=loadData(recordKey,nu
 const gates=Array.from({length:9},(_,i)=>({x:i===0?0:Math.sin(i*1.67)*.58,y:i===0?0:Math.sin(i*.99)*.46,z:120+i*116}));
 const make=mode=>({mode,x:0,y:0,phase:'ready',stage:0,hits:0,miss:0,dist:0,time:0,note:'',noteT:0});
 let S=make('explore'), K={}, W=0,H=0,D=1,prev=0;
+const rooms=[{name:'Brücke',x:-.63,profile:'Brücke · Ladepuffer und ruhiger Verbrauch.'},{name:'Servicedeck',x:0,profile:'Servicedeck · ADA gleicht die Wärme aus.'},{name:'Aussicht',x:.63,profile:'Aussicht · Panorama und freie Sicht zur Ringwelt.'}];
+const makeShip=()=>({x:-.63,y:0,energy:74,heat:31,clock:0,msg:'',job:'Normalbetrieb',assist:true,ttl:0});
+let ship=makeShip(),returnMode='explore',returnFlight=null,priorRoom=-1;
+function roomIndex(b=ship){return b.x<-.315?0:b.x>.315?2:1;}
+function board(){
+ if(S.mode==='aboard')return;if(S.phase==='go')S.phase='paused';
+ returnMode=S.mode;returnFlight=S;S=make('aboard');S.phase='go';K={};ui();map();
+}
+function sit(){if(S.mode!=='aboard')return;S=returnFlight||make(returnMode);returnFlight=null;K={};ui();map();}
+function shipStep(b,k,dt){
+ const dx=Number(!!k.right)-Number(!!k.left),dy=Number(!!k.down)-Number(!!k.up);
+ b.x=clamp(b.x+dx*.69*dt,-.93,.93);const ni=roomIndex(b);const crossing=Math.abs(b.x+.315)<.063||Math.abs(b.x-.315)<.063;
+ if(crossing&&Math.abs(b.y)>.16&&dx)b.x=clamp(b.x-dx*.69*dt,-.93,.93);
+ b.y=clamp(b.y+dy*.66*dt,-.48,.48);
+ b.clock+=dt;b.ttl=Math.max(0,b.ttl-dt);const load=[3.8,6,2.7][ni]+2.2*Math.max(0,Math.sin(b.clock*.7));
+ if(b.assist){if(b.heat>46)b.job='Kühlt';else if(b.energy<54)b.job='Lädt';else if(b.job==='Kühlt'&&b.heat>35)b.job='Kühlt';else if(b.job==='Lädt'&&b.energy<67)b.job='Lädt';else b.job='Normalbetrieb';}
+ else b.job='Sparbetrieb';
+ b.energy=clamp(b.energy+([6.1,4.0,10.3,6.5][['Normalbetrieb','Kühlt','Lädt','Sparbetrieb'].indexOf(b.job)]-load)*dt,12,100);
+ b.heat=clamp(b.heat+(load*.88-(b.job==='Kühlt'?11:b.job==='Lädt'?3:b.job==='Sparbetrieb'?6.8:4.5))*dt,16,95);
+}
+function interact(){
+ if(S.mode!=='aboard')return;const b=ship,ni=roomIndex();
+ if(Math.abs(b.x-rooms[ni].x)>.22||Math.abs(b.y)>.25){b.msg='Näher ans Bedienfeld gehen (Raummitte).';b.ttl=2.3;ui();return;}
+ if(ni===0){sit();return;}
+ if(ni===1){b.assist=!b.assist;b.msg=b.assist?'ADA übernimmt die Verteilung.':'Sparbetrieb; ADA meldet weiter.';}
+ if(ni===2){b.msg='LUMA: plus vier unkartierte Reflexionen im Außenbogen.';}
+ b.ttl=2.7;ui();
+}
+$('aboard').onclick=board;$('pilot').onclick=sit;$('interact').onclick=interact;
 let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function notify(s,text){s.note=text;s.noteT=1.9}
 function advance(s,k,dt){
@@ -39,20 +68,32 @@ function advance(s,k,dt){
  }
 }
 const score=s=>s.time+2.5*s.miss, sec=n=>n.toFixed(2).replace('.',',')+' s';
-function swap(mode){S=make(mode);K={};ui();}
-function start(reset=false){if(reset||['done','ready'].includes(S.phase))S=make(S.mode);if(S.phase==='go'&&!reset){S.phase='paused';K={};}else{S.phase='go';K={};}ui();}
+function swap(mode){if(S.mode==='aboard'){if(mode===returnMode){sit();return;}returnFlight=null;}S=make(mode);K={};ui();}
+function start(reset=false){if(S.mode==='aboard'){if(reset)ship=makeShip();S.phase=S.phase==='paused'||reset?'go':'paused';K={};ui();return;}if(reset||['done','ready'].includes(S.phase))S=make(S.mode);if(S.phase==='go'&&!reset){S.phase='paused';K={};}else{S.phase='go';K={};}ui();}
 $('explore').onclick=()=>swap('explore');$('race').onclick=()=>swap('race');$('resume').onclick=()=>start();
 $('restart').onclick=()=>start(true);$('motion').setAttribute('aria-pressed',reduced);
 $('motion').onclick=()=>{reduced=!reduced;$('motion').setAttribute('aria-pressed',reduced)};
-addEventListener('keydown',e=>{const k=keymap[e.key];if(k&&S.phase==='go'){e.preventDefault();K[k]=true;}if(!e.repeat&&e.key.toLowerCase()==='p')start();if(!e.repeat&&e.key.toLowerCase()==='r')start(true);});
+addEventListener('keydown',e=>{const k=keymap[e.key];if(k&&S.phase==='go'){e.preventDefault();K[k]=true;}if(!e.repeat&&e.key.toLowerCase()==='p')start();if(!e.repeat&&e.key.toLowerCase()==='r')start(true);if(!e.repeat&&e.key.toLowerCase()==='e')interact();});
 addEventListener('keyup',e=>{const k=keymap[e.key];if(k)delete K[k]});
 addEventListener('blur',()=>{K={};if(S.phase==='go'){S.phase='paused';ui();}});
 document.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;
  el.onpointerdown=e=>{if(S.phase==='ready')start();if(S.phase!=='go')return;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch{}K[k]=true;el.classList.add('held');};
  el.onpointerup=el.onpointercancel=el.onlostpointercapture=()=>{delete K[k];el.classList.remove('held');};
 });
+const textIf=(k,t)=>{const el=$(k);if(el.textContent!==t)el.textContent=t;};
 function ui(){
- const r=S.mode==='race'; for(const k of ['explore','race'])$(k).setAttribute('aria-pressed',S.mode===k);
+ const aboard=S.mode==='aboard',r=S.mode==='race';for(const k of ['explore','race','aboard'])$(k).setAttribute('aria-pressed',S.mode===k);
+ $('crew').hidden=!aboard;document.querySelector('.map').hidden=aboard;
+ if(aboard){
+  const idx=roomIndex(), room=rooms[idx],b=ship;
+  textIf('tag','RINGWELT / INNERER SCHIFFSRING');textIf('title',room.name.toUpperCase());
+  textIf('metric','ENERGIE '+Math.round(b.energy)+' U');textIf('status',S.phase==='paused'?'PAUSE':'ZU FUSS');
+  textIf('hint',b.ttl>0?b.msg:'An Bord: Pfeile/WASD oder Touch. Raumfelder in der Mitte per E bedienen.');
+  textIf('crewStats','WÄRME '+Math.round(b.heat)+' U · '+b.job);
+  textIf('crewAI',b.job==='Kühlt'?'ADA: Ich leite Wärme zum Außenring.':b.job==='Lädt'?'ADA: Ich lade den Energiepuffer.':b.job==='Sparbetrieb'?'ADA: Sparbetrieb aktiv.':'ADA: '+room.profile);
+  textIf('interact',(idx===0?'Pilotensitz':idx===1?'ADA umschalten':'Außenblick')+' · E');
+  textIf('resume',S.phase==='paused'?'Weiter':'Pause');return;
+ }
  $('tag').textContent=r?'ZEITLAUF / 9 LICHTRINGE':'FIKTIVE RINGWELT / LUMA';
  $('title').textContent=r?'RINGLAUF':'RINGWELT';
  $('resume').textContent=S.phase==='go'?'Pause':S.phase==='paused'?'Weiter':S.phase==='done'?'Nochmal':'Start';
@@ -66,8 +107,29 @@ const star=Array.from({length:130},(_,i)=>[i*317%991/991,i*159%997/997,1+(i%4)*.
 function strokePts(pts,col,width=1){g.strokeStyle=col;g.lineWidth=width;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();}
 function lens(x,y,rx,ry,fill,stroke,width=1){g.beginPath();g.ellipse(x,y,Math.max(rx,.1),Math.max(ry,.1),0,0,TAU);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke();}}
 function size(){W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio);$('c').width=W*D;$('c').height=H*D;}size();addEventListener('resize',size);
+function drawShip(t){
+ const cx=W*.5, span=Math.min(W,H), sy=H*.62;
+ const left=cx-span*.47, top=sy-span*.14, wide=span*.94, high=span*.28;
+ let fill=g.createRadialGradient(cx,sy,5,cx,sy,Math.max(W,H)*.72);fill.addColorStop(0,'#18394b');fill.addColorStop(1,'#040813');
+ g.fillStyle=fill;g.fillRect(0,0,W,H);
+ for(const[x,y,z] of star){g.fillStyle='#a7cdf78f';g.fillRect(x*W,y*H,z,z);}
+ const hue=['#5badff','#f7cb8a','#97f8e2'];
+ lens(cx,sy,wide*.54,high*.78,null,'#42839155',1.7);
+ for(let j=0;j<3;j++){
+  const xx=left+j*wide/3, ww=wide/3, h=hue[j];
+  g.fillStyle=['#102840','#26354a','#112f3e'][j];g.fillRect(xx+1,top,ww-2,high);
+  g.strokeStyle=h;g.lineWidth=1;g.strokeRect(xx+4,top+3,ww-8,high-6);
+  g.fillStyle='#bce9f7';g.font='700 '+Math.max(9,span*.027)+'px monospace';g.textAlign='center';g.fillText(rooms[j].name.toUpperCase(),xx+ww/2,top+Math.max(13,span*.035));
+  const boxY=top+high*.46;g.fillStyle='#0b1c33';g.fillRect(xx+ww*.37,boxY,ww*.26,high*.15);
+  g.strokeStyle=h;g.strokeRect(xx+ww*.37,boxY,ww*.26,high*.15);g.shadowBlur=reduced?0:5+3*Math.sin(t*.003+j);g.shadowColor=h;lens(xx+ww*.50,boxY+high*.075,3,3,h);g.shadowBlur=0;
+ }
+ for(let j=1;j<3;j++){const x=left+j*wide/3;g.fillStyle='#235a66';g.fillRect(x-6,sy-high*.15,12,high*.30);}
+ const px=left+(ship.x+1)*wide*.5,py=sy+ship.y*high*.72;
+ lens(px,py,span*.027,span*.027,'#9ce6ff32','#89c9ff',1);lens(px,py,span*.012,span*.012,'#d9faff');
+ g.textAlign='start';
+}
 function draw(t){
- g.setTransform(D,0,0,D,0,0);const cx=W*.5,cy=H*.57, span=Math.min(W,H), r=S.mode==='race', gl=reduced?0:3*Math.cos(t*.0008);
+ g.setTransform(D,0,0,D,0,0);if(S.mode==='aboard'){drawShip(t);return;}const cx=W*.5,cy=H*.57, span=Math.min(W,H), r=S.mode==='race', gl=reduced?0:3*Math.cos(t*.0008);
  const bg=g.createRadialGradient(W*.66,H*.43,6,W*.5,H*.5,Math.max(W,H)*.83);bg.addColorStop(0,'#2d2658');bg.addColorStop(.41,'#0a1940');bg.addColorStop(1,'#040815');g.fillStyle=bg;g.fillRect(0,0,W,H);
  for(const [x,y,z] of star){g.fillStyle='#a7cdf7a0';g.fillRect((x*W+gl*z+W)%W,y*H,z,z);}
  const f=g.createRadialGradient(W*.71,H*.30,2,W*.73,H*.34,span*.20);f.addColorStop(0,'#e5dcfe');f.addColorStop(.28,'#7c86ba');f.addColorStop(1,'#2b324f');lens(W*.73,H*.34,span*.16,span*.16,f);
@@ -89,6 +151,6 @@ function map(){const group=$('mapDots');group.replaceChildren();
  for(const [x,y,color,r] of points){const el=document.createElementNS(svgNS,'circle');for(const [k,v] of Object.entries({cx:x,cy:y,r,fill:color}))el.setAttribute(k,v);group.appendChild(el);}
 }
 let last=0;
-function loop(t){const dt=Math.min(.05,Math.max(0,(t-prev)/1000));prev=t;advance(S,K,dt);if(t-last>=80){last=t;ui();map();}draw(t);requestAnimationFrame(loop);}
+function loop(t){const dt=Math.min(.05,Math.max(0,(t-prev)/1000));prev=t;if(S.mode==='aboard'){if(S.phase==='go')shipStep(ship,K,dt);}else advance(S,K,dt);if(t-last>=80){last=t;ui();map();}draw(t);requestAnimationFrame(loop);}
 ui();map();requestAnimationFrame(loop);
 </script></html>
