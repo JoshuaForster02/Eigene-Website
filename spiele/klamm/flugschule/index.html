@@ -1,0 +1,87 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KLAMM // Flugschule</title><style>
+*{box-sizing:border-box}body{margin:0;background:#050814;color:#edf8ff;font:16px system-ui;overflow:hidden}button{font:inherit;background:#13223b;color:#edf8ff;border:1px solid #99e9ff66;border-radius:12px;padding:10px;min-height:44px;cursor:pointer;touch-action:none}button:focus-visible{outline:3px solid #defcff;outline-offset:2px}button[aria-pressed=true]{background:#c5faff;color:#04101d}canvas{width:100%;height:100%;position:fixed;inset:0}.bar{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:5px;padding:10px;background:linear-gradient(#080d20f0,#080d2000);flex-wrap:wrap}.tag,output{color:#a1edff;font:700 11px monospace;letter-spacing:.11em}#overlay{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;padding:70px 10px 102px}#overlay[hidden]{display:none}.card{width:min(100%,530px);padding:clamp(10px,4vw,24px);background:#081425ec;border:1px solid #8ce9ff55;box-shadow:0 0 70px #3657aa38;border-radius:18px;pointer-events:auto;max-height:100%;overflow:auto}h1{margin:6px 0;font-size:clamp(25px,6vw,54px);line-height:1}.buttons{display:flex;gap:6px;flex-wrap:wrap}.readout{display:flex;gap:13px;flex-wrap:wrap}.readout strong{display:block;font:700 clamp(20px,4vw,31px) monospace}.touch{position:fixed;inset:auto 0 max(7px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:8px;padding:6px 10px;pointer-events:none}.touch div{display:grid;grid-template-columns:repeat(2,45px);gap:4px;pointer-events:auto}.touch button{padding:4px}.touch .held{background:#72eaff;color:#071625}small{color:#cad6ef}.hint{position:fixed;top:68px;left:10px;font:700 12px monospace;color:#effaff;background:#091528a8;padding:6px;border-radius:6px;max-width:94vw;pointer-events:none}.sub{margin:4px 0 10px}.foot{margin-top:8px;display:block}
+</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="bar"><span class="tag">KLAMM / FLUGSCHULE</span><div class="readout"><output>IMPULS<strong id="speed">–</strong></output><output>PUNKTE<strong id="score">0</strong></output><output>RUN<strong id="progress">–</strong></output></div><div class="buttons"><button id="pause">Pause</button><button id="motion" aria-pressed="false">Bewegung ↓</button></div></div>
+<div class="hint" id="hint" role="status"></div>
+<div id="overlay"><section class="card"><a href="../" style="display:inline-block;margin-bottom:12px;color:#a9d9ff">← Zurück zu KLAMM</a><span class="tag">UNBEWAFFNETE ARCADE-CHALLENGES</span><h1 id="title">FLUGSCHULE</h1><p class="sub" id="story">Wähle ein Manöver. Fantasie-Gleiter, keine realen Flugverfahren.</p><div class="buttons"><button data-mode="canyon">Tempo-Canyon</button><button data-mode="hangar">Hangar-Slalom</button><button data-mode="deck">Schwebedeck</button></div><div class="buttons" style="margin-top:8px"><button id="craft">Gleiter: Lumen</button><button id="resume" hidden>Fortsetzen</button><button id="retry" hidden>Nochmal</button></div><small class="foot">←↑↓→ oder WASD: lenken · Q: langsamer · E: schneller · P: Pause · R: Neustart</small></section></div>
+<div class="touch"><div><button data-key="left" aria-label="Links">◀</button><button data-key="right" aria-label="Rechts">▶</button><button data-key="up" aria-label="Hoch">▲</button><button data-key="down" aria-label="Runter">▼</button></div><div><button data-key="slow" aria-label="Langsamer">−</button><button data-key="fast" aria-label="Schneller">+</button></div></div>
+<script>
+const $=id=>document.getElementById(id), g=$('c').getContext('2d'), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const profile=[{name:'Lumen',color:'#9ceeff',wing:[.22,.98,.61]},{name:'Vesper',color:'#e4a5ff',wing:[.4,1,.82]},{name:'Serein',color:'#d2ffad',wing:[.10,.82,.71]}];
+const rules={canyon:{n:10,start:64,title:'TEMPO-CANYON',hint:'In die leuchtenden Toröffnungen lenken. 7 von 10 schaffen.'},hangar:{n:9,start:42,title:'HANGAR-SLALOM',hint:'Seitlich an den schwebenden Blöcken vorbei. 7 von 9 passieren.'},deck:{n:1,start:32,title:'SCHWEBEDECK',hint:'Mit − / Q auf 24 oder weniger bremsen; mittig zur grünen Plattform.'}};
+function create(mode){const r=rules[mode];return {mode,x:0,y:0,v:r.start,i:0,good:0,score:0,dist:0,ended:false,won:false,mark:'',bump:0};}
+function obj(S,index){if(S.mode==='deck')return{x:0,y:0,z:470};if(S.mode==='canyon')return{x:Math.sin(index*1.39)*.60,y:Math.sin(index*.91)*.42,z:140+index*119};return{x:Math.sin(index*1.64)*.58,y:Math.cos(index*1.21)*.50,z:125+index*109};}
+function target(S,index= S.i){const O=obj(S,index);if(S.mode==='hangar')O.x+=.18*Math.sin(S.dist*.016+index);return O}
+function step(S,K,dt){
+ if(S.ended)return;
+ S.bump=Math.max(0,S.bump-dt*2);
+ const h=(K.right?1:0)-(K.left?1:0),v=(K.down?1:0)-(K.up?1:0);
+ S.x=clamp(S.x+1.23*h*dt,-1.34,1.34);S.y=clamp(S.y+1.10*v*dt,-.91,.91);
+ S.v=clamp(S.v+((K.fast?1:0)-(K.slow?1:0))*43*dt,14,91);
+ S.dist+=S.v*dt*2.06;
+ const n=rules[S.mode].n;
+ while(S.i<n&&S.dist>=obj(S,S.i).z){
+  const O=target(S),dx=Math.abs(S.x-O.x),dy=Math.abs(S.y-O.y);
+  const pass=S.mode==='canyon'?dx<.42&&dy<.34:S.mode==='hangar'?dx>.43||dy>.38:S.v<=24&&dx<.36&&dy<.28;
+  S.i++;if(pass){S.good++;S.score+=S.mode==='deck'?100:10;S.mark=S.mode==='deck'?'LANDUNG BESTÄTIGT':'SAUBER';}else{S.bump=.7;S.mark=S.mode==='deck'?'ZU SCHNELL ODER NICHT MITTIG':S.mode==='hangar'?'BLOCK BERÜHRT':'TOR VERFEHLT';}
+ }
+ if(S.i===n){S.ended=true;S.won=S.good>=(S.mode==='deck'?1:7);}
+}
+let W=0,H=0,D=1,S=null,K={},active=false,paused=false,craft=0,prev=0;
+let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('motion').setAttribute('aria-pressed',reduced);
+$('motion').onclick=()=>{reduced=!reduced;$('motion').setAttribute('aria-pressed',reduced);};
+function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;$('c').width=W*D;$('c').height=H*D;}resize();addEventListener('resize',resize);
+function launch(mode){if(!rules[mode])return;S=create(mode);K={};paused=false;active=true;$('overlay').hidden=true;$('pause').textContent='Pause';$('hint').textContent=rules[mode].hint;document.activeElement?.blur();}
+document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>launch(el.dataset.mode));
+$('craft').onclick=()=>{craft=(craft+1)%profile.length;$('craft').textContent='Gleiter: '+profile[craft].name;};
+function toggle(){if(!S||S.ended)return;paused=!paused;K={};$('pause').textContent=paused?'Weiter':'Pause';$('overlay').hidden=!paused;$('resume').hidden=!paused;$('retry').hidden=false;$('title').textContent='PAUSE';$('story').textContent='Flug angehalten.';}
+$('pause').onclick=toggle;$('resume').onclick=toggle;$('retry').onclick=()=>launch(S.mode);
+const key={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',q:'slow',e:'fast'};
+addEventListener('keydown',e=>{const k=key[e.key];if(k&&active&&!paused&&!S.ended){e.preventDefault();K[k]=true;}if(!e.repeat&&e.key.toLowerCase()==='p')toggle();if(!e.repeat&&e.key.toLowerCase()==='r'&&S)launch(S.mode);});
+addEventListener('keyup',e=>{if(key[e.key])delete K[key[e.key]];});
+addEventListener('blur',()=>{K={};if(S&&!paused&&!S.ended)toggle();});
+document.querySelectorAll('[data-key]').forEach(el=>{const k=el.dataset.key;
+ el.onpointerdown=e=>{if(!S||paused||S.ended)return;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch{}K[k]=true;el.classList.add('held');};
+ el.onpointerup=el.onpointercancel=el.onlostpointercapture=()=>{delete K[k];el.classList.remove('held');};
+});
+function finish(){active=false;$('overlay').hidden=false;$('resume').hidden=true;$('retry').hidden=false;$('title').textContent=S.won?'GESCHAFFT':'NOCH EIN RUN';$('story').textContent=S.mode==='deck'?(S.won?'Auf dem Schwebedeck angekommen.':'Mit niedrigem Impuls und mittig aufs Deck.'):S.good+' / '+rules[S.mode].n+' sauber · '+S.score+' Punkte';}
+const stars=Array.from({length:90},(_,i)=>[(i*713%991)/991,(i*829%983)/983,1+(i%3)*.4]);
+const line=(arr,fill,stroke)=>{g.beginPath();for(let j=0;j<arr.length;j++)j?g.lineTo(...arr[j]):g.moveTo(...arr[j]);if(fill){g.closePath();g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.stroke()}};
+function draw(now){
+ const st=S||create('canyon'), cam=reduced?0:Math.sin(now*.008)*st.bump*7;
+ g.setTransform(D,0,0,D,0,0);g.translate(cam,cam*.4);
+ const horizon=H*.41, cx=W*.5, span=Math.min(W,H)*.41;
+ const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#060816');bg.addColorStop(.53,st.mode==='hangar'?'#15324a':'#26274c');bg.addColorStop(1,'#080a16');g.fillStyle=bg;g.fillRect(-10,-10,W+20,H+20);
+ for(const[x,y,r]of stars){g.fillStyle='#a8b7f99c';g.fillRect(x*W,y*horizon,r,r);}
+ const orb=g.createRadialGradient(W*.78,H*.21,2,W*.78,H*.21,span*.42);orb.addColorStop(0,'#b0baff75');orb.addColorStop(1,'#8f78dd00');g.fillStyle=orb;g.fillRect(0,0,W,H);
+ for(let l=0;l<3;l++)for(const side of[-1,1]){
+  const b=side===-1?-2:W+2,pts=[[b,H],[b,horizon*.78]];
+  for(let i=0;i<9;i++){const q=i/8, x=cx+side*(W*(.5-.41*q)+Math.sin(i*2+l)*W*.019);pts.push([x,horizon*(.75+l*.1)+q*horizon*.28]);}pts.push([cx+side*W*.08,horizon+H*.05]);
+  line(pts,['#2b2945','#1a213b','#10182c'][l]);
+ }
+ for(let j=0;j<8;j++){const u=(j+(reduced?0:(st.dist*.03)%1))/8, yy=horizon+(H-horizon)*(u*u);
+  line([[cx-W*(.08+u*.65),yy],[cx+W*(.08+u*.65),yy]],null,'#51b8ed32');}
+ if(st.mode==='hangar')for(let j=1;j<7;j++){const w=span*j*.29, y=horizon+H*j*.075;line([[cx-w,H],[cx-w,y],[cx+w,y],[cx+w,H]],null,'#4bc4ff48');}
+ const p=(x,y,z)=>{let f=1/(1+Math.max(0,z)*.012);return[cx+(x-st.x*.72)*span*f,horizon+(y-st.y*.72)*span*f+H*(.07+.28*f),f]};
+ for(let i=Math.min(rules[st.mode].n-1,st.i+6);i>=st.i;i--){
+  const a=target(st,i),[x,y,f]=p(a.x,a.y,a.z-st.dist);const glow=st.mode==='hangar'?'#f6af90':st.mode==='deck'?'#b0ffcf':'#72edff';g.strokeStyle=glow;g.lineWidth=1+4*f;g.shadowBlur=reduced?0:13*f;g.shadowColor=glow;
+  if(st.mode==='canyon'){let a=span*.43*f,b=span*.35*f;g.strokeRect(x-a,y-b,2*a,2*b);for(const s of[-1,1])line([[x+s*a,y-b],[x+s*a,y-b*.45]],null,'#f1fdff');}
+  else if(st.mode==='hangar'){let a=span*.43*f,b=span*.38*f;line([[x-a,y-b],[x+a,y-b],[x+a,y+b],[x-a,y+b]],'#442e59',glow);}
+  else{let a=span*.48*f,b=span*.19*f;line([[x-a,y+b],[x-a*.52,y-b],[x+a*.52,y-b],[x+a,y+b]],'#274752',glow);line([[x,y+b],[x,y-b]],null,'#cdf9ff');}
+  g.shadowBlur=0;
+ }
+ const F=profile[craft], X=cx+st.x*span*.26,Y=H*.76+st.y*span*.25, q=clamp(span*.29,31,83), [a,b,c]=F.wing;
+ const thrust=g.createLinearGradient(0,Y,0,Y+q*1.7);thrust.addColorStop(0,'#9cf7ffb0');thrust.addColorStop(1,'#6793ff00');
+ line([[X-8,Y],[X+8,Y],[X+5,Y+q*1.7],[X-5,Y+q*1.7]],thrust);
+ line([[X,Y-q*.56],[X+q*a,Y-q*.08],[X+q*b,Y+q*.45],[X+q*c,Y+q*.62],[X+q*.16,Y+q*.44],[X,Y+q*.73],[X-q*.16,Y+q*.44],[X-q*c,Y+q*.62],[X-q*b,Y+q*.45],[X-q*a,Y-q*.08]],'#243657',F.color);
+ line([[X,Y-q*.31],[X+q*.09,Y+q*.27],[X,Y+q*.37],[X-q*.09,Y+q*.27]],F.color);
+}
+function frame(t){const dt=Math.min(.05,((t-prev)||0)/1000);prev=t;
+ if(active&&!paused&&S){step(S,K,dt);$('speed').textContent=Math.round(S.v);$('score').textContent=S.score;$('progress').textContent=S.i+'/'+rules[S.mode].n;
+  const note=S.mark&&S.bump>0?S.mark:rules[S.mode].hint;if($('hint').textContent!==note)$('hint').textContent=note;
+  if(S.ended)finish();}
+ draw(t);requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script></body></html>
