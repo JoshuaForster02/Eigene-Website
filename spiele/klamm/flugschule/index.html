@@ -1,10 +1,10 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KLAMM // Flugschule</title><style>
 *{box-sizing:border-box}body{margin:0;background:#050814;color:#edf8ff;font:16px system-ui;overflow:hidden}button{font:inherit;background:#13223b;color:#edf8ff;border:1px solid #99e9ff66;border-radius:12px;padding:10px;min-height:44px;cursor:pointer;touch-action:none}button:focus-visible{outline:3px solid #defcff;outline-offset:2px}button[aria-pressed=true]{background:#c5faff;color:#04101d}canvas{width:100%;height:100%;position:fixed;inset:0}.bar{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:5px;padding:10px;background:linear-gradient(#080d20f0,#080d2000);flex-wrap:wrap}.tag,output{color:#a1edff;font:700 11px monospace;letter-spacing:.11em}#overlay{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;padding:70px 10px 102px}#overlay[hidden]{display:none}.card{width:min(100%,530px);padding:clamp(10px,4vw,24px);background:#081425ec;border:1px solid #8ce9ff55;box-shadow:0 0 70px #3657aa38;border-radius:18px;pointer-events:auto;max-height:100%;overflow:auto}h1{margin:6px 0;font-size:clamp(25px,6vw,54px);line-height:1}.buttons{display:flex;gap:6px;flex-wrap:wrap}.readout{display:flex;gap:13px;flex-wrap:wrap}.readout strong{display:block;font:700 clamp(20px,4vw,31px) monospace}.touch{position:fixed;inset:auto 0 max(7px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:8px;padding:6px 10px;pointer-events:none}.touch div{display:grid;grid-template-columns:repeat(2,45px);gap:4px;pointer-events:auto}.touch button{padding:4px}.touch .held{background:#72eaff;color:#071625}small{color:#cad6ef}.hint{position:fixed;top:68px;left:10px;font:700 12px monospace;color:#effaff;background:#091528a8;padding:6px;border-radius:6px;max-width:94vw;pointer-events:none}.sub{margin:4px 0 10px}.foot{margin-top:8px;display:block}
-</style></head><body>
+#cockpit{position:fixed;top:112px;right:10px;display:flex;gap:5px;flex-direction:column;background:#081425dc;border:1px solid #8ee4fd66;border-radius:10px;padding:7px;color:#9eeaff;font:700 10px monospace;max-width:155px}.scope{width:102px;height:78px;border:1px solid #8ee4fd4a;border-radius:6px}.scope [stroke]{vector-effect:non-scaling-stroke}.scope text{font-family:monospace;fill:#a1eaff;font-size:8px}#cockpit[hidden]{display:none}.audioBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px}.audioBar input{width:100px;vertical-align:middle}.bar button{padding:6px 8px}.keys{display:block;margin-top:6px;color:#adc5dd}.cockpitActions{display:flex;gap:5px}.cockpitActions button{font-size:10px;padding:4px;min-height:30px}@media(max-width:400px){#cockpit{top:124px;padding:5px}.scope{width:86px;height:66px}.hint{top:101px;font-size:10px}}</style></head><body>
 <canvas id="c" aria-hidden="true"></canvas>
 <div class="bar"><span class="tag">KLAMM / FLUGSCHULE</span><div class="readout"><output>IMPULS<strong id="speed">–</strong></output><output>PUNKTE<strong id="score">0</strong></output><output>RUN<strong id="progress">–</strong></output></div><div class="buttons"><button id="pause">Pause</button><button id="motion" aria-pressed="false">Bewegung ↓</button></div></div>
-<div class="hint" id="hint" role="status"></div>
-<div id="overlay"><section class="card"><a href="../" style="display:inline-block;margin-bottom:12px;color:#a9d9ff">← Zurück zu KLAMM</a><span class="tag">UNBEWAFFNETE ARCADE-CHALLENGES</span><h1 id="title">FLUGSCHULE</h1><p class="sub" id="story">Wähle ein Manöver. Fantasie-Gleiter, keine realen Flugverfahren.</p><div class="buttons"><button data-mode="canyon">Tempo-Canyon</button><button data-mode="hangar">Hangar-Slalom</button><button data-mode="deck">Schwebedeck</button></div><div class="buttons" style="margin-top:8px"><button id="craft">Gleiter: Lumen</button><button id="resume" hidden>Fortsetzen</button><button id="retry" hidden>Nochmal</button></div><small class="foot">←↑↓→ oder WASD: lenken · Q: langsamer · E: schneller · P: Pause · R: Neustart</small></section></div>
+<aside id="cockpit" aria-label="Fiktive Flugwerte" hidden><span id="flightMode">BEREIT</span><span id="flightValues">HÖHE – · WINKEL –</span><svg id="navScope" class="scope" viewBox="0 0 102 78" role="img" aria-label="Leuchtmarker in der Nähe"><path d="M8 65h86M51 13v52M24 23h54M16 44h70" stroke="#377891" fill="none"/><path d="M51 63l4 7h-8z" fill="#edffff"/><g id="navDots"></g><text x="8" y="10">NAV / NÄHE</text></svg><div class="cockpitActions"><button id="navToggle" aria-pressed="true">Nav an</button><button id="quickMute" aria-pressed="false">Stumm</button></div></aside><div class="hint" id="hint" role="status"></div>
+<div id="overlay"><section class="card"><a href="../" style="display:inline-block;margin-bottom:12px;color:#a9d9ff">← Zurück zu KLAMM</a><span class="tag">UNBEWAFFNETE ARCADE-CHALLENGES</span><h1 id="title">FLUGSCHULE</h1><p class="sub" id="story">Wähle ein Manöver. Fantasie-Gleiter, keine realen Flugverfahren.</p><div class="buttons"><button data-mode="canyon">Tempo-Canyon</button><button data-mode="hangar">Hangar-Slalom</button><button data-mode="deck">Schwebedeck</button></div><div class="buttons" style="margin-top:8px"><button id="craft">Gleiter: Lumen</button><button id="resume" hidden>Fortsetzen</button><button id="retry" hidden>Nochmal</button></div><div class="audioBar"><button id="sound" aria-pressed="false">Ton aktivieren</button><label>Lautstärke <input type="range" id="volume" min="0" max="100" value="35" aria-label="Tonlautstärke"></label></div><small class="foot">Pfeile / WASD: links, rechts, hoch, runter <br>Q / E: weniger / mehr Impuls · N: Nav · M: Stumm · P: Pause · R: Neustart</small></section></div>
 <div class="touch"><div><button data-key="left" aria-label="Links">◀</button><button data-key="right" aria-label="Rechts">▶</button><button data-key="up" aria-label="Hoch">▲</button><button data-key="down" aria-label="Runter">▼</button></div><div><button data-key="slow" aria-label="Langsamer">−</button><button data-key="fast" aria-label="Schneller">+</button></div></div>
 <script>
 const $=id=>document.getElementById(id), g=$('c').getContext('2d'), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -29,6 +29,51 @@ function step(S,K,dt){
  if(S.i===n){S.ended=true;S.won=S.good>=(S.mode==='deck'?1:7);}
 }
 let W=0,H=0,D=1,S=null,K={},active=false,paused=false,craft=0,prev=0;
+let nav=true, muted=false, audioOn=false, audioCtx=null, master=null, engine=null, engineGain=null;
+const NS='http://www.w3.org/2000/svg';
+function syncAudioButtons(){
+ $('sound').textContent=audioOn?'Ton abschalten':'Ton aktivieren';
+ $('sound').setAttribute('aria-pressed',audioOn);
+ $('quickMute').textContent=muted?'Ton an':'Stumm';
+ $('quickMute').setAttribute('aria-pressed',muted);
+}
+function applyVolume(){if(master)master.gain.value=audioOn&&!muted?0.6*Number($('volume').value)/100:0;}
+function toggleMute(){muted=!muted;applyVolume();syncAudioButtons();}
+$('quickMute').onclick=toggleMute;
+$('volume').oninput=applyVolume;
+$('sound').onclick=async()=>{
+ if(audioOn){audioOn=false;applyVolume();syncAudioButtons();return;}
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC){$('story').textContent='Web-Audio ist hier nicht verfügbar.';return;}
+ try{
+  if(!audioCtx){audioCtx=new AC();master=audioCtx.createGain();master.gain.value=0;master.connect(audioCtx.destination);engine=audioCtx.createOscillator();engine.type='triangle';engine.frequency.value=46;engineGain=audioCtx.createGain();engineGain.gain.value=0;engine.connect(engineGain);engineGain.connect(master);engine.start();}
+  await audioCtx.resume();audioOn=true;muted=false;applyVolume();syncAudioButtons();
+ }catch{$('story').textContent='Der Browser konnte den Ton nicht starten.';}
+};
+function cue(ok,landing=false){
+ if(!audioOn||muted||!master||!audioCtx)return;
+ const o=audioCtx.createOscillator(),ga=audioCtx.createGain(),t=audioCtx.currentTime;
+ o.type='sine';o.frequency.setValueAtTime(ok?(landing?420:520):185,t);o.frequency.linearRampToValueAtTime(ok?(landing?660:845):120,t+.13);
+ ga.gain.setValueAtTime(.0001,t);ga.gain.exponentialRampToValueAtTime(.25,t+.025);ga.gain.exponentialRampToValueAtTime(.0001,t+.28);
+ o.connect(ga);ga.connect(master);o.start(t);o.stop(t+.3);
+}
+function toggleNav(){nav=!nav;$('navScope').style.display=nav?'block':'none';$('navToggle').textContent=nav?'Nav an':'Nav aus';$('navToggle').setAttribute('aria-pressed',nav);}
+$('navToggle').onclick=toggleNav;
+function readCockpit(){
+ $('cockpit').hidden=!S||!active||paused;
+ if(!S||!active||paused)return;
+ $('flightMode').textContent=rules[S.mode].title;
+ const dy=(K.down?1:0)-(K.up?1:0);
+ $('flightValues').textContent='H '+Math.round(50-S.y*34)+' U · NEIG. '+(dy===0?'0°':dy>0?'−12°':'+12°');
+ if(!nav)return;
+ const box=$('navDots');box.replaceChildren();
+ for(let i=S.i;i<Math.min(S.i+4,rules[S.mode].n);i++){
+  const a=target(S,i),xx=clamp(51+(a.x-S.x)*30,9,93),yy=clamp(63-(a.z-S.dist)*.085,15,63);
+  const o=document.createElementNS(NS,S.mode==='hangar'?'rect':'circle');
+  let attrs=S.mode==='hangar'?{x:xx-3,y:yy-3,width:6,height:6,fill:'#ffbc9f'}:{cx:xx,cy:yy,r:i===S.i?4:2.7,fill:S.mode==='deck'?'#a6ffc9':'#85efff'};
+  for(const[k,v]of Object.entries(attrs))o.setAttribute(k,v);o.setAttribute('opacity',i===S.i?1:.57);box.appendChild(o);
+ }
+}
 let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('motion').setAttribute('aria-pressed',reduced);
 $('motion').onclick=()=>{reduced=!reduced;$('motion').setAttribute('aria-pressed',reduced);};
@@ -39,7 +84,7 @@ $('craft').onclick=()=>{craft=(craft+1)%profile.length;$('craft').textContent='G
 function toggle(){if(!S||S.ended)return;paused=!paused;K={};$('pause').textContent=paused?'Weiter':'Pause';$('overlay').hidden=!paused;$('resume').hidden=!paused;$('retry').hidden=false;$('title').textContent='PAUSE';$('story').textContent='Flug angehalten.';}
 $('pause').onclick=toggle;$('resume').onclick=toggle;$('retry').onclick=()=>launch(S.mode);
 const key={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',q:'slow',e:'fast'};
-addEventListener('keydown',e=>{const k=key[e.key];if(k&&active&&!paused&&!S.ended){e.preventDefault();K[k]=true;}if(!e.repeat&&e.key.toLowerCase()==='p')toggle();if(!e.repeat&&e.key.toLowerCase()==='r'&&S)launch(S.mode);});
+addEventListener('keydown',e=>{const k=key[e.key];if(k&&active&&!paused&&!S.ended){e.preventDefault();K[k]=true;}if(!e.repeat&&e.key.toLowerCase()==='p')toggle();if(!e.repeat&&e.key.toLowerCase()==='m')toggleMute();if(!e.repeat&&e.key.toLowerCase()==='n')toggleNav();if(!e.repeat&&e.key.toLowerCase()==='r'&&S)launch(S.mode);});
 addEventListener('keyup',e=>{if(key[e.key])delete K[key[e.key]];});
 addEventListener('blur',()=>{K={};if(S&&!paused&&!S.ended)toggle();});
 document.querySelectorAll('[data-key]').forEach(el=>{const k=el.dataset.key;
@@ -79,9 +124,11 @@ function draw(now){
  line([[X,Y-q*.31],[X+q*.09,Y+q*.27],[X,Y+q*.37],[X-q*.09,Y+q*.27]],F.color);
 }
 function frame(t){const dt=Math.min(.05,((t-prev)||0)/1000);prev=t;
- if(active&&!paused&&S){step(S,K,dt);$('speed').textContent=Math.round(S.v);$('score').textContent=S.score;$('progress').textContent=S.i+'/'+rules[S.mode].n;
+ if(active&&!paused&&S){const i=S.i,prevGood=S.good;step(S,K,dt);if(S.i!==i)cue(S.good>prevGood,S.mode==='deck');$('speed').textContent=Math.round(S.v);$('score').textContent=S.score;$('progress').textContent=S.i+'/'+rules[S.mode].n;
   const note=S.mark&&S.bump>0?S.mark:rules[S.mode].hint;if($('hint').textContent!==note)$('hint').textContent=note;
   if(S.ended)finish();}
+ readCockpit();
+ if(audioCtx&&engineGain){let now=audioCtx.currentTime;engineGain.gain.setTargetAtTime(audioOn&&!muted&&active&&!paused?.13:0,now,.06);engine.frequency.setTargetAtTime(36+(S?.v||0)*.52,now,.09);}
  draw(t);requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 </script></body></html>
