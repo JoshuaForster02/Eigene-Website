@@ -70,13 +70,7 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
 .mapwrap canvas{width:100%;height:100%;display:block;border-radius:12px}
 .mapwrap .ib{position:absolute;right:18px;top:18px}
 </style>
-<div id="load" class="ov"><div class="card glass"><h1>Klamm</h1><p class="lede" id="lt">3D wird geladen …</p><nav class="menu-civilian-modes" aria-label="Spielmodi ohne 3D starten">
-  <span>DIREKT SPIELEN</span><div>
-    <a href="./flugschule/">Flugschule</a>
-    <a href="./ringwelt/">Ringwelt &amp; Ringlauf</a>
-    <a href="./mondstation/">Mondstation</a>
-  </div>
-</nav><p class="hint" id="webglFallbackStatus" role="status">Die drei Spielmodi starten auch ohne 3D.</p><div class="lbar"><i id="lp"></i></div></div></div>
+<div id="load" class="ov"><div class="card glass"><h1>Klamm</h1><p class="lede" id="lt">3D wird geladen …</p><p class="hint" id="webglFallbackStatus" role="status"></p><div class="lbar"><i id="lp"></i></div></div></div>
 <script>(()=>{
  const overlay=document.getElementById('load'),hint=document.getElementById('webglFallbackStatus');
  if(!overlay||!hint)return;
@@ -84,39 +78,33 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
  let failed=false;
  const markFailure=error=>{
   if(failed||!stillLoading()||!/webgl|error creating.*context/i.test(String(error??'')))return;
-  failed=true;hint.textContent='3D konnte nicht gestartet werden. Die drei Spielmodi funktionieren trotzdem.';
+  failed=true;hint.textContent='3D konnte nicht gestartet werden. Prüfe, ob dein Browser WebGL unterstützt, und lade die Seite neu.';
  };
  window.addEventListener('error',e=>markFailure(e.message||e.error?.message));
  window.addEventListener('unhandledrejection',e=>markFailure(e.reason?.message||e.reason));
  window.setTimeout(()=>{
-  if(!failed&&stillLoading())hint.textContent='3D lädt noch. Die drei Spielmodi kannst du schon starten.';
+  if(!failed&&stillLoading())hint.textContent='Clam lädt noch. Wenn nichts passiert, lade die Seite neu.';
  },10000);
 })();</script>
 <div id="menu" class="ov off">
   <div class="card glass">
     <h1>Klamm</h1>
-    <nav class="menu-civilian-modes" aria-label="Weitere Spielmodi">
-      <span>SPIELMODI</span>
-      <div>
-        <a href="./flugschule/">Flugschule</a>
-        <a href="./ringwelt/">Ringwelt&nbsp;&amp; Ringlauf</a>
-        <a href="./mondstation/">Mondstation</a>
-      </div>
-    </nav>
+    
     <p class="lede">Außenposten Horst, Sektor 7. Die Drohnen sind zurück.</p>
     <div class="prof num" id="prof"></div>
     <div class="seg" id="modes"><button data-m="0">Assist</button><button data-m="1">Winkel</button><button data-m="2">Acro</button></div>
     <p class="hint" id="mhint"></p>
-    <div class="acts"><button id="resume" class="pri" hidden>Weiter</button><button id="bCamp" class="pri">Kampagne</button><button id="bRace">Zeitfahren</button><button id="bSpace" style="grid-column:1/-1">Raumfahrt · Raketenbau</button></div>
+    <div class="acts"><button id="resume" class="pri" hidden>Weiter</button><button id="bCamp" class="pri">Kampagne</button><button id="bRace">Zeitfahren</button></div>
     <p class="best num" id="bestM"></p>
     <div class="row"><span>Auto-Feuer bei Touch</span><button class="tog" id="bAF"></button></div>
+    <div class="row"><span>Ruhige Kamera</span><button class="tog" id="bSteady" type="button" aria-label="Ruhige Kamera" aria-pressed="true">An</button></div>
     <div class="row"><span>Grafik</span><div class="seg" id="gq" style="width:230px"><button data-q="0">Niedrig</button><button data-q="1">Mittel</button><button data-q="2">Hoch</button></div></div>
     <details><summary>Steuerung</summary>
       <div class="ctl">
         <h4>Touch</h4><b>Linker Daumen</b><span>Schub bzw. Steigen, Gieren</span><b>Rechter Daumen</b><span>Nicken und Rollen</span><b>Feuer · Rakete · Boost</b><span>Tasten rechts; Auto-Feuer schießt, sobald ein Ziel im Visier ist</span>
         <h4>Tastatur und Maus</h4><b>W / S</b><span>Schub</span><b>A / D</b><span>Gieren</span><b>Pfeiltasten</b><span>Nicken (↑ = Nase runter) und Rollen</span><b>Leertaste / Klick</b><span>Pulskanone</span><b>F</b><span>Rakete (erst Ziel erfassen)</span><b>Shift</b><span>Boost</span><b>N · C · M · Esc</b><span>Karte · Kamera · Flugmodus · Pause</span>
         <h4>Gamepad</h4><b>Mode 2</b><span>RT Feuer, RB Rakete, LT Boost, Y Kamera, Select Karte</span>
-        <h4>Spiel</h4><b>Horst</b><span>auf dem Pad landen: reparieren, nachladen, Upgrades kaufen</span><b>Jetflug</b><span>ab etwa 100 km/h schwenken die Rotoren nach vorn</span><b>Boost laden</b><span>dicht am Fels fliegen, Tore oder Schrott einsammeln</span><b>Bremsen</b><span>im Jetflug Schub ganz zurück</span><b>Nachtfalke</b><span>Hyperschall-Jet: Turbofan, Nachbrenner, Ramjet ab Mach 2, Scramjet ab Mach 4,5 im Korridor 15–120 kPa. Schub bleibt stehen, wo du ihn lässt. Zu schnell zu tief überhitzt die Hülle</span><b>Orbitalabwurf</b><span>im Hangar: Eintritt aus 11,5 km direkt ins Einsatzgebiet</span><b>Täuschkörper</b><span>X bzw. Flares: lenkt anfliegende Raketen ab</span><b>Raketenbau</b><span>im Hangar: Antrieb, Tank, Suchkopf, Gefechtskopf und Steuerung frei kombinieren</span><b>Sprengkopf</b><span>G bzw. A-Rak.: hebt Krater aus und zerstört alles im Umkreis</span>
+        <h4>Spiel</h4><b>Horst</b><span>auf dem Pad landen: reparieren, nachladen, Upgrades kaufen</span><b>Jetflug</b><span>ab etwa 100 km/h schwenken die Rotoren nach vorn</span><b>Boost laden</b><span>dicht am Fels fliegen, Tore oder Schrott einsammeln</span><b>Bremsen</b><span>im Jetflug Schub ganz zurück</span><b>Nachtfalke</b><span>Hyperschall-Jet: Turbofan, Nachbrenner, Ramjet ab Mach 2, Scramjet ab Mach 4,5 im Korridor 15–120 kPa. Schub bleibt stehen, wo du ihn lässt. Zu schnell zu tief überhitzt die Hülle</span><b>Täuschkörper</b><span>X bzw. Flares: lenkt anfliegende Raketen ab</span><b>Raketenbau</b><span>im Hangar: Antrieb, Tank, Suchkopf, Gefechtskopf und Steuerung frei kombinieren</span><b>Sprengkopf</b><span>G bzw. A-Rak.: hebt Krater aus und zerstört alles im Umkreis</span>
       </div>
     </details>
     <details><summary>Spielstand</summary><button class="lnk" id="bReset">Fortschritt zurücksetzen</button></details>
@@ -126,21 +114,14 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
 <div id="hangar" class="ov off">
   <div class="card glass">
     <h2>Horst · Hangar</h2>
-    <nav class="menu-civilian-modes" aria-label="Weitere Flugmodi">
-      <span>WEITERE FLUGMODI</span>
-      <div>
-        <a href="./flugschule/">Flugschule</a>
-        <a href="./ringwelt/">Ringwelt&nbsp;&amp; Ringlauf</a>
-        <a href="./mondstation/">Mondstation</a>
-      </div>
-    </nav>
+    
     <p class="lede" id="hMsg"></p>
     <div class="prof num" id="hProf"></div>
     <div class="brief"><b id="hTit"></b><p id="hTxt"></p><div class="rw" id="hRw"></div></div>
     <details><summary>Upgrades</summary><div class="ups" id="ups"></div></details>
     <details><summary>Raketenbau</summary><div id="rkb"></div></details>
     <div class="seg" id="craft" style="grid-template-columns:1fr 1fr;margin:12px 0 10px"><button data-c="vtol">Reiher · VTOL</button><button data-c="jet">Nachtfalke · Hyperschall</button></div>
-    <div class="acts"><button id="hMenu">Menü</button><button id="hGo" class="pri">Abheben</button><button id="hDrop" style="grid-column:1/-1">Orbitalabwurf ins Einsatzgebiet</button></div>
+    <div class="acts"><button id="hMenu">Menü</button><button id="hGo" class="pri">Abheben</button></div>
   </div>
 </div>
 <div id="bigmap" class="ov off"><div class="mapwrap glass"><canvas id="bm"></canvas><button class="tog" id="bmZoom" style="position:absolute;left:18px;top:18px">Region</button><button class="ib" id="bmClose" aria-label="Karte schließen">✕</button></div></div>
@@ -218,7 +199,7 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
       <dt><kbd>← / →</kbd></dt><dd>Rollen</dd>
       <dt><kbd>Shift</kbd></dt><dd>Boost</dd>
       <dt><kbd>N</kbd></dt><dd>Karte</dd>
-      <dt><kbd>C</kbd></dt><dd>Kamera</dd>
+      <dt><kbd>C</kbd></dt><dd>Verfolger · Cockpit · Vorbeiflug</dd>
       <dt><kbd>M</kbd></dt><dd>Flugmodus</dd>
       <dt><kbd>Esc / P</kbd></dt><dd>Pause</dd>
     </dl>
@@ -272,7 +253,7 @@ body.race #fire,body.race #msl,body.race #nukeB,body.race #stat,body.race #cross
   <button class="tb" id="flrB">Flares</button>
 </div>
 
-<div id="space" class="ov off">
+<div id="space" class="ov off" hidden inert>
   <div class="card glass" style="width:min(520px,100%)">
     <h2>Raumfahrt</h2>
     <p class="lede">Bau deine Rakete und bring sie vom Horst in den Orbit.</p>
@@ -285,15 +266,12 @@ body.race #fire,body.race #msl,body.race #nukeB,body.race #stat,body.race #cross
       <div class="warp-entry-kicker">KLAMM SPACE PROGRAM</div>
       <h3>Ein Schiff. Das ganze All.</h3>
       <p>Steuere die Kestrel selbst, lade den Warp-Kern und fliege zu Mond, Mars, Europa und Saturn.</p>
-      <a href="./flugschule/" style="display:inline-block;margin:12px 14px 12px 0;color:#a9d9ff;font-weight:700">Flugschule starten ↗</a>
-      <a href="./ringwelt/" style="display:inline-block;margin:12px 14px 12px 0;color:#a9d9ff;font-weight:700">Ringwelt &amp; Ringlauf ↗</a>
-      <a href="./mondstation/" style="display:inline-block;margin:12px 0;color:#a9d9ff;font-weight:700">Mondstation erkunden ↗</a>
       <div id="warpProgress" class="warp-progress">0 von 4 Zielen besucht</div>
       <button id="warpGo" class="pri">Warp-Schiff starten <span aria-hidden="true">↗</span></button>
     </section>
   </div>
 </div>
-<div id="warpHud" class="warp-hud off" aria-live="polite">
+<div id="warpHud" class="warp-hud off" hidden inert>
   <div class="warp-readout warp-panel">
     <div class="warp-eyebrow">KLAMM SPACE PROGRAM <i></i> KESTREL</div>
     <div class="warp-speed"><strong id="warpSpeed">0.0</strong><span>km/s</span></div>
@@ -337,13 +315,8 @@ body.rocket #fire,body.rocket #msl,body.rocket #nukeB,body.rocket #flrB,body.roc
 </style>
 <style id="klamm-civilian-hud-layout">
 #load.off{visibility:hidden}
-:is(#menu,#hangar,#load) .menu-civilian-modes{margin:12px 0 10px}
-:is(#menu,#hangar,#load) .menu-civilian-modes>span{display:block;margin-bottom:6px;color:#a9d9ff;font-size:10px;font-weight:700;letter-spacing:.10em}
-:is(#menu,#hangar,#load) .menu-civilian-modes>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-:is(#menu,#hangar,#load) .menu-civilian-modes a{display:grid;place-items:center;box-sizing:border-box;min-height:44px;padding:5px 3px;border:1px solid #6ea0c5;border-radius:10px;background:rgba(33,67,97,.56);color:#eef9ff;font-size:clamp(10px,3.4vw,13px);font-weight:700;line-height:1.2;text-align:center;text-decoration:none;overflow-wrap:anywhere;touch-action:manipulation}
-:is(#menu,#hangar,#load) .menu-civilian-modes a:focus-visible{outline:2px solid #a9d9ff;outline-offset:2px}
+[hidden][inert]{display:none!important}
 #menu .card .acts{position:static;margin:12px 0 0;padding:0;background:none}
-@media(max-width:360px){:is(#menu,#hangar,#load) .menu-civilian-modes a{font-size:10px}}
 /* Separate the civilian map, the flight keyboard help and the space UI. */
 #hud .flight-keys{display:none;position:absolute;left:calc(12px + var(--sl));bottom:calc(12px + var(--sb));max-width:min(284px,calc(100vw - 24px - var(--sl) - var(--sr)));margin:0;padding:9px 11px;z-index:1;pointer-events:auto;color:var(--t);font-size:12px;touch-action:pan-y}
 #hud .flight-keys summary{display:block;cursor:pointer;line-height:1.35}
@@ -1226,7 +1199,7 @@ const MISSIONS=[
  {t:'Konvoi',b:'Ein schwerer Konvoi zieht durch die Klamm. Fang ihn ab, bevor er das Nest erreicht.',steps:[{k:'kill',n:6,spawn:{type:'convoy'}},{k:'land'}],xp:340,scrap:220},
  {t:'Fabrik Alpha',b:'Auf dem Plateau produziert eine Drohnenfabrik Nachschub. Zerstöre den Fabrikkern, Geschütze verteidigen ihn.',steps:[{k:'destroy',f:0},{k:'land'}],xp:380,scrap:260},
  {t:'Relais West',b:'Das letzte Relais öffnet die Ortung des Nests. Es wird schwer bewacht.',steps:[{k:'scan',r:3,spawn:{type:'mix',n:5,at:'relay3'}},{k:'land'}],xp:300,scrap:200},
- {t:'Station Echo',b:'Jenseits der Berge liegt die verlassene Forschungsstation Echo. Birg drei Datenkerne. Am schnellsten per Orbitalabwurf.',steps:[{k:'collect',n:3,at:'echo',spawn:{type:'mix',n:5,at:'echo'}},{k:'land'}],xp:420,scrap:300},
+ {t:'Station Echo',b:'Jenseits der Berge liegt die verlassene Forschungsstation Echo. Birg drei Datenkerne. Flieg vom Horst zur Station und kehre danach zurück.',steps:[{k:'collect',n:3,at:'echo',spawn:{type:'mix',n:5,at:'echo'}},{k:'land'}],xp:420,scrap:300},
  {t:'Fabrik Beta',b:'Eine zweite Fabrik steht auf Stelzen jenseits der Berge. Schalte sie aus, bevor sie das Nest verstärkt.',steps:[{k:'destroy',f:1},{k:'land'}],xp:450,scrap:320},
  {t:'Das Nest',b:'Zerstöre die vier Generatoren, dann fällt der Schild. Danach den Kern. Geschütze und Späher verteidigen ihn.',steps:[{k:'nest'},{k:'land'}],xp:900,scrap:500},
  {t:'Der Hüter',b:'Über dem Nest kreist das Mutterschiff. Zerstöre die vier Schildemitter am Ring, dann die drei Hangars, dann den Reaktor unter dem Rumpf. Weich dem Strahl aus.',steps:[{k:'mother'},{k:'land'}],xp:2500,scrap:1500}];
@@ -1389,7 +1362,15 @@ $('snd').classList.toggle('mute',muted);
 $('snd').onclick=()=>{muted=!muted;store.set('klamm-mute',muted?'1':'0');$('snd').classList.toggle('mute',muted);if(au)au.M.gain.setTargetAtTime(muted?0:.8,AC.currentTime,.05)};
 
 /* ---------- Camera ---------- */
-let camMode=0,shake=0;const CAMN=['Verfolger','FPV','Vorbeiflug'];
+let camMode=0,shake=0;const CAMN=['Verfolger','Cockpit','Vorbeiflug'];
+const cameraMotionButton=$('bSteady');
+let steadyCamera=store.get('klamm-steady-camera')!=='0';
+function showCameraMotion(){
+ cameraMotionButton.setAttribute('aria-pressed',String(steadyCamera));
+ cameraMotionButton.textContent=steadyCamera?'An':'Aus';
+}
+cameraMotionButton.onclick=()=>{steadyCamera=!steadyCamera;store.set('klamm-steady-camera',steadyCamera?'1':'0');showCameraMotion()};
+showCameraMotion();
 const cp=new V3(),cl=new V3(),fly={p:new V3(),ok:false},_dir=new V3(),_fh=new V3(),_vd=new V3(),_lt=new V3(),_cr=new V3(),_cc=new V3();
 function cycleCam(){camMode=(camMode+1)%3;fly.ok=false;S_.g.visible=ship.alive&&camMode!==1;toast(CAMN[camMode],900)}
 let orbit=0;const ORB=()=>state==='menu'||state==='load'||state==='hangar'||state==='space';
@@ -1409,8 +1390,8 @@ function updCam(dt){
   if(camMode===0&&!ORB()){_cr.set(1,0,0).applyQuaternion(s.q);cam.rotateZ(Math.asin(clamp(_cr.y,-1,1))*.3)}}
  const sh=shake+(state==='fly'?sstep(110,170,sp)*.12*(ship.kind==='jet'?.3:1)+Math.min(.6,ship.flux*.7)+(ship.stall?.15:0):0);
  if(shake>0)shake=Math.max(0,shake-dt*1.2);
- if(sh>0){cam.position.x+=(Math.random()-.5)*sh*1.6;cam.position.y+=(Math.random()-.5)*sh*1.6}
- const asp=innerWidth/innerHeight,hf=(88+clamp(sp-20,0,150)*.13)*Math.PI/180,vf=clamp(2*Math.atan(Math.tan(hf/2)/asp)*180/Math.PI,50,105);
+ if(!steadyCamera&&sh>0){cam.position.x+=(Math.random()-.5)*sh*1.6;cam.position.y+=(Math.random()-.5)*sh*1.6}
+ const asp=innerWidth/innerHeight,hf=(88+(steadyCamera?0:clamp(sp-20,0,150)*.13))*Math.PI/180,vf=clamp(2*Math.atan(Math.tan(hf/2)/asp)*180/Math.PI,50,105);
  if(Math.abs(cam.fov-vf)>.05||cam.aspect!==asp){cam.fov=lerp(cam.fov,vf,.1);cam.aspect=asp;cam.updateProjectionMatrix()}}
 
 /* ---------- Ship visuals & FX ---------- */
@@ -1871,7 +1852,7 @@ const profHTML=()=>`<span>Level <b>${save.lvl}</b></span><span>XP <b>${save.xp}/
 function showMenu(inGame){$('resume').hidden=!inGame;$('prof').innerHTML=profHTML();$('bestM').textContent=best?'Bestzeit Zeitfahren: '+fmt(best):'';$('menu').classList.remove('off');hudEl.classList.remove('on');$('rhud').classList.remove('on');document.body.classList.remove('fly','rocket')}
 function enterFly(){state='fly';$('menu').classList.add('off');$('hangar').classList.add('off');hudEl.classList.add('on');document.body.classList.add('fly');stL.home();stR.home()}
 function clearEnemies(){if(RK){scene.remove(RK.g);for(const d of DEB)scene.remove(d.g);DEB.length=0;RK=null;orbitLine.visible=false;$('rhud').classList.remove('on');document.body.classList.remove('rocket')}for(const e of ENEMIES){if(e.anchor)e.g.visible=true;else e.g.removeFromParent()}ENEMIES.length=0;for(const f2 of FACT)f2.active=false;MOM.active=false;MOM.parts=[];MOM.charge=MOM.beam=0;for(const m of EMS){m.alive=false;m.m.visible=false}DEC.length=0;for(const b of PB)b.visible=false;for(const b of EB)b.visible=false;for(const m of MS){m.alive=false;m.m.visible=false}for(const s of SCR){s.life=0;s.m.visible=false}if(cur)for(const c of cur.crates)scene.remove(c.m)}
-function startCampaign(){initAudio();resumeAC();race=false;COMBAT=true;document.body.classList.remove('race');for(const g of gates)g.m.visible=false;clearEnemies();cur=null;applySaveWorld();stats();pc.shield=ST.shMax;pc.msl=ST.mslMax;pc.heat=0;pc.over=false;placeAt(BI,false);$('menu').classList.add('off');if(!save.intro){save.intro=1;persist();dropFrom(new V3(BASE.x,BASE.y,BASE.z));return}openHangar('Willkommen am Horst.')}
+function startCampaign(){initAudio();resumeAC();race=false;COMBAT=true;document.body.classList.remove('race');for(const g of gates)g.m.visible=false;clearEnemies();cur=null;applySaveWorld();stats();pc.shield=ST.shMax;pc.msl=ST.mslMax;pc.heat=0;pc.over=false;placeAt(BI,false);$('menu').classList.add('off');if(!save.intro){save.intro=1;persist()}openHangar('Willkommen am Horst.')}
 function startRace(){initAudio();resumeAC();race=true;COMBAT=false;document.body.classList.add('race');clearEnemies();cur=null;ng=0;running=false;pen=0;stats();for(const g of gates)g.m.visible=true;placeAt((gates[0].i-140+PN)%PN,false);if(ship.kind==='jet'){ship.p.y+=60;ship.v.copy(_t.set(0,0,-1).applyQuaternion(ship.q)).multiplyScalar(160);ship.thrSet=.7}cp.copy(ship.p).add(_t.set(0,6,16));enterFly();toast('Durch das leuchtende Tor starten',1800)}
 let pState='fly';function pause(){if(state!=='fly'&&state!=='rocket')return;pState=state;state='pause';persist();if(AC)AC.suspend();showMenu(true)}
 function resume(){if(state!=='pause')return;resumeAC();if(pState==='rocket'&&RK){state='rocket';$('menu').classList.add('off');$('rhud').classList.add('on');document.body.classList.add('fly','rocket')}else enterFly()}
@@ -1884,11 +1865,10 @@ function renderHangar(){const m=cur?cur.m:missionDef();$('hTit').textContent=m.t
 function renderRk(){const d=save.rk,S=rkStats(d);$('rkb').innerHTML=Object.keys(RKN).map(c=>`<div class="rkr"><span>${RKN[c]}</span><div class="seg rks">${RKO[c].map(o=>{const lk=(RKL[o[0]]||0)>save.lvl;return`<button data-c="${c}" data-v="${o[0]}" class="${d[c]===o[0]?'on':''}" ${lk?'disabled':''}>${o[1]}${lk?' · Lv '+RKL[o[0]]:''}</button>`}).join('')}</div></div>`).join('')+`<div class="rkst num"><span>Δv <b>${Math.round(S.dv)} m/s</b></span><span>Brenndauer <b>${S.burn.toFixed(1)} s</b></span><span>Reichweite <b>${(S.range/1000).toFixed(1)} km</b></span><span>Wendigkeit <b>${S.g} G</b></span><span>Schaden <b>${Math.round(S.dmg)}</b> · <b>${S.r} m</b></span><span>Zuladung <b>${ST.mslMax}</b> Raketen</span></div><p class="rkn">Lenkung per Proportionalnavigation. Infrarot fällt eher auf Täuschkörper herein, Autonom sucht sich Ziele selbst. Die Abfangraketen am Horst nutzen deinen Bauplan mit autonomem Suchkopf.</p>`}
 $('rkb').onclick=e=>{const b=e.target.closest('button[data-c]');if(!b||b.disabled)return;save.rk[b.dataset.c]=b.dataset.v;stats();pc.msl=ST.mslMax;persist();renderRk()};
 document.querySelectorAll('#craft button').forEach(b=>b.onclick=()=>{setCraft(b.dataset.c);placeAt(BI,false);persist()});
-$('hDrop').onclick=()=>{initAudio();resumeAC();if(!cur)startMission();const ob=objective();dropFrom((ob?ob.p:_t.set(BASE.x,BASE.y,BASE.z)).clone())};
 $('ups').onclick=e=>{const b=e.target.closest('button[data-u]');if(!b)return;if(b.dataset.u==='nuke'){if(save.lvl>=3&&save.scrap>=400){save.scrap-=400;save.nukes++;persist();sfxPickup();renderHangar()}return}const k=b.dataset.u,l=save.up[k],c=UCOST[l];if(l>=5||save.scrap<c||save.lvl<l+1)return;save.scrap-=c;save.up[k]++;stats();pc.shield=ST.shMax;pc.msl=ST.mslMax;persist();sfxPickup();renderHangar()};
 $('hGo').onclick=()=>{initAudio();resumeAC();if(!cur){startMission();toast(cur.m.t,1600)}dockCool=3;if(ship.kind==='jet')airStart();else ship.v.y=6;enterFly();if(save.mi===0&&!document.body.classList.contains('touch'))setTimeout(()=>toast('Feuer: Leertaste oder Klick · Rakete: F',2600),1700)};
 $('hMenu').onclick=()=>{$('hangar').classList.add('off');state='menu';showMenu(false)};
-$('bCamp').onclick=startCampaign;$('bSpace').onclick=()=>{initAudio();resumeAC();openSpace()};$('bRace').onclick=startRace;$('resume').onclick=resume;
+$('bCamp').onclick=startCampaign;$('bRace').onclick=startRace;$('resume').onclick=resume;
 let rsArm=false;$('bReset').onclick=()=>{if(!rsArm){rsArm=true;$('bReset').textContent='Wirklich zurücksetzen? Nochmal tippen';return}rsArm=false;$('bReset').textContent='Fortschritt zurückgesetzt';Object.assign(save,{lvl:1,xp:0,scrap:0,mi:0,relays:0,nest:0,up:{gun:0,msl:0,shd:0,hul:0,eng:0,cool:0}});contract=null;cur=null;persist();stats();applySaveWorld();$('prof').innerHTML=profHTML();$('resume').hidden=true};
 
 /* ---------- Gate visuals ---------- */
