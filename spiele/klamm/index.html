@@ -126,7 +126,7 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
     <div class="acts hangar-actions"><button id="hMenu">Menü</button><button id="hWalk" type="button">Aussteigen</button><button id="hGo" class="pri">Abheben</button></div>
   </div>
 </div>
-<section id="walkHud" hidden aria-label="Zu Fuß am Horst"><div class="glass"><strong id="walkPlace">Horst · Landeplattform</strong><small>Zum Ranger auf der Plattform ↓ · E zum Einsteigen</small><button id="contractChoice" type="button" hidden></button> <button id="walkView" aria-pressed="false" hidden type="button">Panorama</button> <button id="walkBoard" hidden type="button">Einsteigen</button> <button id="walkBack" type="button">Zum Hangar</button></div><div class="walkPad" role="group" aria-label="Zu Fuß steuern"><button data-walk="up" aria-label="Vorwärts">↑</button><button data-walk="left" aria-label="Links">←</button><button data-walk="down" aria-label="Rückwärts">↓</button><button data-walk="right" aria-label="Rechts">→</button></div></section>
+<section id="walkHud" hidden aria-label="Zu Fuß am Horst"><div class="glass"><strong id="walkPlace">Horst · Landeplattform</strong><small>Zum Ranger auf der Plattform ↓ · E zum Einsteigen</small><button id="moonChoice" hidden type="button">Mondkurier annehmen</button> <button id="contractChoice" type="button" hidden></button> <button id="walkView" aria-pressed="false" hidden type="button">Panorama</button> <button id="walkBoard" hidden type="button">Einsteigen</button> <button id="walkBack" type="button">Zum Hangar</button></div><div class="walkPad" role="group" aria-label="Zu Fuß steuern"><button data-walk="up" aria-label="Vorwärts">↑</button><button data-walk="left" aria-label="Links">←</button><button data-walk="down" aria-label="Rückwärts">↓</button><button data-walk="right" aria-label="Rechts">→</button></div></section>
 <div id="bigmap" class="ov off"><div class="mapwrap glass"><canvas id="bm"></canvas><button class="tog" id="bmZoom" style="position:absolute;left:18px;top:18px">Region</button><button class="ib" id="bmClose" aria-label="Karte schließen">✕</button></div></div>
 
 <style>
@@ -180,7 +180,7 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
 </style>
 <div id="hud">
   <div id="xp"><i></i></div>
-  <div class="tl glass"><div class="mt"><b id="lv">Lv 1</b> · <span id="mtit"></span></div><div id="mobj"></div><div id="surveyControls"><button id="guidance" type="button"></button><button id="handoff" type="button" hidden>Juna übernimmt</button></div><div id="tm" class="num"></div></div>
+  <div class="tl glass"><div class="mt"><b id="lv">Lv 1</b> · <span id="mtit"></span></div><div id="mobj"></div><div id="surveyControls"><button id="moonReturn" hidden type="button">Mit Messkapsel heimkehren</button><button id="guidance" type="button"></button><button id="handoff" type="button" hidden>Juna übernimmt</button></div><div id="tm" class="num"></div></div>
   <div class="tc glass">
     <div class="k"><b id="spd" class="num">0</b><span>km/h</span></div>
     <div class="k"><b id="alt" class="num">0</b><span id="altL">m Grund</span></div>
@@ -244,7 +244,8 @@ body.touch.fly #touch{display:block}
 #flrB{top:calc(max(32%,188px) + 62px);right:calc(92px + var(--sr));width:54px;height:54px;font-size:11px}
 #nukeB{top:max(32%,188px);right:calc(92px + var(--sr));width:54px;height:54px;font-size:11px;border-color:#ff5a3a;color:#ff7a5a}
 #fire{top:calc(max(32%,188px) + 140px);width:70px;height:70px;right:calc(13px + var(--sr))}
-#surveyControls{display:none}body.survey.fly #surveyControls{display:flex;gap:4px;pointer-events:auto;flex-wrap:wrap}#surveyControls button{min-height:44px;background:#16252b;color:#e6f4f3;border:1px solid #58747a;border-radius:8px;padding:3px 7px;font-size:12px}#surveyControls button[hidden]{display:none}body.survey:not(.rangerFree) #bMode,body.rangerFree #surveyControls{display:none}
+#surveyControls{display:none}body.survey.fly #surveyControls{display:flex;gap:4px;pointer-events:auto;flex-wrap:wrap}#surveyControls button{min-height:44px;background:#16252b;color:#e6f4f3;border:1px solid #58747a;border-radius:8px;padding:3px 7px;font-size:12px}#surveyControls button[hidden]{display:none}@media(max-width:640px){body.moonFlight #hud .tl{max-width:calc(100vw - 138px)}body.moonFlight #hud .tc{top:auto;bottom:calc(8px + var(--sb));padding:3px 7px}body.moonFlight #hud .bars{display:none}}
+body.moonFlight :is(#guidance,#bMap,#map,#handoff,#flrB,#boost,#bCam,.flight-keys){display:none!important}body.survey:not(.rangerFree) #bMode,body.rangerFree #surveyControls{display:none}
 body.survey :is(#fire,#msl,#nukeB,#stat,#cross){display:none!important}
 body.race #fire,body.race #msl,body.race #nukeB,body.race #stat,body.race #cross{display:none!important}
 </style>
@@ -417,6 +418,7 @@ body:has(#space:not(.off),#warpHud:not(.off)) #bigmap{visibility:hidden;pointer-
 <style>#radar{position:absolute;left:calc(12px + var(--sl));bottom:calc(12px + var(--sb));width:150px;height:150px;border-radius:50%;display:none;border:1px solid rgba(120,255,170,.3)}@media(max-width:720px){#radar{width:112px;height:112px}}</style>
 
 <script type="module">
+import {createMoonCourier} from "./mondkurier.js";
 {
 const $=id=>document.getElementById(id);
 const setLoad=(t,p)=>{$('lt').textContent=t;$('lp').style.width=(p*100).toFixed(0)+'%'};
@@ -521,9 +523,9 @@ composer.addPass(grade);
 
 /* sky */
 const sunDir=new V3(.45,.62,-.64).normalize();
-const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{sd:{value:sunDir},alt:{value:0}},
+const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{sd:{value:sunDir},alt:{value:0},vacuum:{value:0}},
  vertexShader:`varying vec3 vD;void main(){vD=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0);gl_Position=p.xyww;}`,
- fragmentShader:`uniform vec3 sd;uniform float alt;varying vec3 vD;void main(){float y=vD.y,k=smoothstep(1500.,11000.,alt);vec3 hor=mix(vec3(.30,.355,.41),vec3(.34,.44,.6),k),zen=mix(vec3(.60,.65,.70),vec3(.015,.04,.13),k),low=mix(vec3(.17,.20,.24),vec3(.3,.34,.4),k);vec3 c=mix(hor,zen,smoothstep(0.0,.55-.35*k,y));c=mix(c,low,smoothstep(0.0,-.25,y));float s=max(dot(vD,sd),0.0);c+=vec3(1.0,.93,.82)*(pow(s,6.0)*.22*(1.-k*.6)+pow(s,90.0)*(.6+k*1.5));if(k>.25){vec3 q=floor(vD*320.);float st=fract(sin(dot(q,vec3(12.9898,78.233,37.719)))*43758.5453);c+=vec3(step(.9986,st))*k*smoothstep(.0,.25,y)*1.4;}gl_FragColor=vec4(c,1.0);}`});
+ fragmentShader:`uniform vec3 sd;uniform float alt,vacuum;varying vec3 vD;void main(){float y=vD.y,k=smoothstep(1500.,11000.,alt);vec3 hor=mix(vec3(.30,.355,.41),vec3(.34,.44,.6),k),zen=mix(vec3(.60,.65,.70),vec3(.015,.04,.13),k),low=mix(vec3(.17,.20,.24),vec3(.3,.34,.4),k);vec3 c=mix(hor,zen,smoothstep(0.0,.55-.35*k,y));c=mix(c,low,smoothstep(0.0,-.25,y));float s=max(dot(vD,sd),0.0);c+=vec3(1.0,.93,.82)*(pow(s,6.0)*.22*(1.-k*.6)+pow(s,90.0)*(.6+k*1.5));c=mix(c,vec3(.003,.005,.012),vacuum);if(k>.25){vec3 q=floor(vD*320.);float st=fract(sin(dot(q,vec3(12.9898,78.233,37.719)))*43758.5453);c+=vec3(step(.9986,st))*k*smoothstep(.0,.25,y)*1.4;}gl_FragColor=vec4(c,1.0);}`});
 const sky=new THREE.Mesh(new THREE.SphereGeometry(6000,32,16),skyMat);sky.renderOrder=-1;scene.add(sky);
 {const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),skyMat));scene.environment=pm.fromScene(es,.02).texture;scene.environmentIntensity=.85}
 scene.add(new THREE.HemisphereLight(0xc9d6e2,0x2c3238,.55));
@@ -1142,6 +1144,8 @@ function walkStep(dt){
  walkPos.x=clamp(walkPos.x-dx*stride,-6.5,6.5);walkPos.z=clamp(walkPos.z+dz*stride,4,45);
  walker.position.copy(walkPos);if(dx||dz)walker.rotation.y=Math.atan2(-dx,dz);
  const terminal=$('contractChoice');terminal.hidden=expedition.phase!=='deck'||walkPos.z<16||walkPos.z>29;
+ $('moonChoice').hidden=terminal.hidden;
+ $('moonChoice').textContent=expedition.moon?'Mondkurier ablegen':'Mondkurier annehmen';
  terminal.textContent=expedition.contract?'Sondenauftrag ablegen · frei fliegen':'Sondenauftrag annehmen';
  const label=walkPos.z>29?'Horst · Ranger-Hangar':walkPos.z>13?'Horst · Einsatzleitstelle':'Horst · Landeplattform';
  if(walkPlace.textContent!==label)walkPlace.textContent=label;
@@ -1158,7 +1162,7 @@ function walkStep(dt){
 }
 function updateWingman(dt){
  if(!wingman)return;
- const visible=state==='fly'&&(race||expedition.phase)&&ship.alive;wingman.visible=visible;if(!visible){wingman.userData.active=false;return}
+ const visible=state==='fly'&&expedition.phase!=='moon'&&(race||expedition.phase)&&ship.alive;wingman.visible=visible;if(!visible){wingman.userData.active=false;return}
  wingPos.set(expedition.phase?-17:22,7,-14).applyQuaternion(ship.q).add(ship.p);
  wingPos.y=Math.max(wingPos.y,hAt(wingPos.x,wingPos.z)+12);
  if(!wingman.userData.active||wingman.position.distanceTo(wingPos)>100){wingman.position.copy(wingPos);wingman.userData.active=true}
@@ -1375,7 +1379,7 @@ function onKill(e){if(!cur)return;const st=cur.m.steps[cur.si];if(!st)return;
  else if(st.k==='nest'){if(e.type==='gen'&&!ENEMIES.some(x=>x.alive&&x.type==='gen')){const c=ENEMIES.find(x=>x.alive&&x.type==='core');if(c){c.inv=false;toast('Der Schild des Kerns ist gefallen',2200)}}
   if(e.type==='core'){NEST.done=true;NEST.active=false;save.nest=1;persist();for(let i=0;i<6;i++)setTimeout(()=>{explode(_e1.set(NEST.c.x+(Math.random()-.5)*40,NEST.c.y+(Math.random()-.5)*30,NEST.c.z+(Math.random()-.5)*40));boom(1)},i*250);toast('Nest zerstört',2600);nextStep()}}}
 const _ob=new V3();
-function objective(){if(expedition.phase&&expedition.relay==='open')return {p:relayFlare.position,l:'Talstation'};if(expedition.phase)return expedition.phase==='out'?{p:probeMesh.position,l:'Sondensignal'}:{p:surveyPoint.set(BASE.x,BASE.y+2,BASE.z),l:'Horst'};if(race){const g=gates[ng];return{p:g.c,l:''}}if(!cur)return{p:_ob.set(BASE.x,BASE.y+2,BASE.z),l:'Horst'};const st=cur.m.steps[cur.si];if(!st)return null;
+function objective(){if(expedition.phase==='moon')return courier.objective;if(expedition.phase&&expedition.relay==='open')return {p:relayFlare.position,l:'Talstation'};if(expedition.phase)return expedition.phase==='out'?{p:probeMesh.position,l:'Sondensignal'}:{p:surveyPoint.set(BASE.x,BASE.y+2,BASE.z),l:'Horst'};if(race){const g=gates[ng];return{p:g.c,l:''}}if(!cur)return{p:_ob.set(BASE.x,BASE.y+2,BASE.z),l:'Horst'};const st=cur.m.steps[cur.si];if(!st)return null;
  if(st.k==='scan')return{p:RELAYS[st.r].p,l:'Relais '+RELAYS[st.r].name};
  if(st.k==='land')return{p:_ob.set(BASE.x,BASE.y+2,BASE.z),l:'Horst'};
  if(st.k==='destroy'){const F=FACT[st.f];return{p:F.core&&F.core.alive?F.core.p:_ob.set(F.x,F.y+20,F.z),l:'Fabrik '+F.name}}
@@ -1534,7 +1538,7 @@ function showCameraMotion(){
 cameraMotionButton.onclick=()=>{steadyCamera=!steadyCamera;store.set('klamm-steady-camera',steadyCamera?'1':'0');showCameraMotion()};
 showCameraMotion();
 const cp=new V3(),cl=new V3(),fly={p:new V3(),ok:false},_dir=new V3(),_fh=new V3(),_vd=new V3(),_lt=new V3(),_cr=new V3(),_cc=new V3();
-function cycleCam(){camMode=(camMode+1)%3;fly.ok=false;S_.g.visible=ship.alive&&camMode!==1;toast(CAMN[camMode],900)}
+function cycleCam(){if(expedition.phase==='moon')return;camMode=(camMode+1)%3;fly.ok=false;S_.g.visible=ship.alive&&camMode!==1;toast(CAMN[camMode],900)}
 let orbit=0;const ORB=()=>state==='menu'||state==='load'||state==='hangar'||state==='space';
 function updCam(dt){
  const s=ship,fw=_fw.set(0,0,-1).applyQuaternion(s.q),sp=s.v.length();
@@ -1730,7 +1734,7 @@ function rkCamUpd(dt){const R=RK;R.g.updateMatrixWorld();const ctr=R.camT?_t.cop
  const asp=innerWidth/innerHeight,vf=clamp(2*Math.atan(Math.tan(.8)/asp)*180/Math.PI,45,95);if(Math.abs(cam.fov-vf)>.05||cam.aspect!==asp){cam.fov=vf;cam.aspect=asp;cam.updateProjectionMatrix()}}
 function spaceView(){const alt=cam.position.distanceTo(PL.C)-PL.R,f=sstep(9000,30000,alt);if(!planet)return;planet.visible=atmo.visible=f>0;planet.material.uniforms.fade.value=f;atmo.material.uniforms.fade.value=f;planet.material.depthWrite=f>.98;
  const low=alt<42000;terrain.visible=low;if(farMesh)farMesh.visible=alt<32000;for(const c of cloudMats)c.pl.visible=alt<26000;
-  const far=alt>9000?4e6:42000;let nr=clamp((cam.position.y-hAt(cam.position.x,cam.position.z))*.004,.5,8);if(alt>9000)nr=clamp(alt*.002,5,state==='warp'||(state==='rocket'&&rkCam<2)?20:2000);if(cam.far!==far||Math.abs(cam.near-nr)>.05){cam.far=far;cam.near=nr;cam.updateProjectionMatrix()}
+  const far=alt>9000?4e6:42000;let nr=clamp((cam.position.y-hAt(cam.position.x,cam.position.z))*.004,.5,8);if(alt>9000)nr=clamp(alt*.002,5,state==='warp'||(state==='rocket'&&rkCam<2)?20:2000);if(expedition.phase==='moon')nr=.5;if(cam.far!==far||Math.abs(cam.near-nr)>.05){cam.far=far;cam.near=nr;cam.updateProjectionMatrix()}
  orbitLine.visible=state==='rocket'&&RK&&(RK.h>15000||rkCam===2)}
 const WARP_DESTS=[
  {name:'Luna',kind:'Mondbasis',color:0xb8c5d2,size:19000,offset:()=>new V3(0,PL.R+80000,-290000),xp:180,scrap:100},
@@ -2016,7 +2020,8 @@ function hud(dt){
  $('sh').firstChild.style.width=(pc.shield/ST.shMax*100).toFixed(0)+'%';const hb=$('hl').firstChild;hb.style.width=(ship.hull*100).toFixed(0)+'%';hb.style.background=ship.hull<.35?'#ff5a3a':'';
  const htb=$('ht').firstChild;htb.style.width=(pc.heat*100).toFixed(0)+'%';htb.style.background=pc.over?'#ff3a2a':'';$('ms').textContent='Raketen '+pc.msl+'/'+ST.mslMax+' · Flares '+pc.flares+(save.nukes?' · A '+save.nukes:'');
  $('xp').firstChild.style.width=(save.xp/need(save.lvl)*100).toFixed(1)+'%';$('lv').textContent='Lv '+save.lvl;
- $('mtit').textContent=expedition.phase==='free'?'Freiflug':expedition.phase?'Das verlorene Signal':race?'Zeitfahren':cur?cur.m.t:'Freiflug';$('mobj').textContent=expedition.phase?surveyHint():race?objText():cur?objText():'Lande am Horst für die nächste Mission';$('tm').textContent=race?fmt(running?tt-lapT0+pen:0):'';
+ if(courier?.phase==='descent'||courier?.phase==='landed'){$('alt').textContent=Math.max(0,Math.round(ship.agl-1.35));$('altL').textContent='m bis Feld'}
+ $('moonReturn').hidden=courier?.phase!=='landed';$('mtit').textContent=expedition.phase==='moon'?'Mondkurier':expedition.phase==='free'?'Freiflug':expedition.phase?'Das verlorene Signal':race?'Zeitfahren':cur?cur.m.t:'Freiflug';$('mobj').textContent=expedition.phase?surveyHint():race?objText():cur?objText():'Lande am Horst für die nächste Mission';$('tm').textContent=race?fmt(running?tt-lapT0+pen:0):'';
  drawMap(mx,mapC,false)}
 
 /* ---------- State, menu, hangar ---------- */
@@ -2024,7 +2029,7 @@ let state='load';
 const HINTS=['Linker Stick: Steigen bzw. im Jetflug Leistung. Lage und Höhe werden gehalten, Kurven koordiniert.','Echter Schub, Lage stabilisiert. Im Jetflug hältst du die Höhe selbst über die Nase.','Sticks steuern Drehraten, keine Stabilisierung. Rollen und Loopings frei.'];
 const MLAB=['AST','WIN','ACR'];
 function setMode(m){mode=m;store.set('klamm-mode',String(m));document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',+b.dataset.m===m));$('mhint').textContent=HINTS[m];$('bMode').textContent=MLAB[m]}
-function cycleMode(){if(expedition.phase&&expedition.phase!=='free'){$('guidance').click();return}setMode((mode+1)%3);toast(['Assist','Winkel','Acro'][mode],900)}
+function cycleMode(){if(expedition.phase==='moon')return;if(expedition.phase&&expedition.phase!=='free'){$('guidance').click();return}setMode((mode+1)%3);toast(['Assist','Winkel','Acro'][mode],900)}
 function setAF(v){autoFire=v;store.set('klamm-af',v?'1':'0');const b=$('bAF');b.textContent=v?'An':'Aus';b.classList.toggle('on',v)}
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(+b.dataset.m));
 $('bMode').onclick=cycleMode;$('bCam').onclick=cycleCam;$('bPause').onclick=()=>pause();$('bMap').onclick=()=>openMap();mapC.onclick=()=>openMap();$('bmClose').onclick=()=>closeMap();$('bAF').onclick=()=>setAF(!autoFire);
@@ -2054,7 +2059,7 @@ function finishRelay(own){
  radio(own?'Verbindung steht. Die Talstation hört uns wieder!':'Ich übernehme die Talstation. Du hast freie Bahn zur Sonde.',own?[330,440,660]:[440,330]);
 }
 $('handoff').onclick=()=>finishRelay(false);
-function surveyHint(){
+function surveyHint(){if(expedition.phase==='moon')return courier.hint();
  const e=expedition;
  if(e.phase==='free')return 'Erkunde die Klamm · Landeplatz am Horst';
  if(e.phase==='landing')return 'Landeanflug';
@@ -2067,7 +2072,10 @@ function radio(line, notes){
  toast('Juna · '+line,4200);
  notes.forEach((f,i)=>{if(au && !muted)setTimeout(()=>tone('sine',f,f*.99,.16,.045),i*150)});
 }
-function startCampaign(){
+let courier;
+$('moonChoice').onclick=()=>{expedition.moon=!expedition.moon;walkStep(0);toast(expedition.moon?'Forschungsflug angenommen · zum Ranger':'Forschungsflug abgelegt',2200)};
+$('moonReturn').onclick=()=>courier?.depart();
+function startCampaign(){courier?.end();document.body.classList.remove('moonFlight');expedition.moon=false;
  initAudio();resumeAC();clearEnemies();cur=null;race=false;COMBAT=false;
  document.body.classList.remove('race','fly');document.body.classList.add('survey');
  for(const g of gates)g.m.visible=false;
@@ -2097,7 +2105,7 @@ function startCampaign(){
  $('menu').classList.add('off');state='hangar';startWalk();
 }
 $('contractChoice').onclick=()=>{
- expedition.contract=!expedition.contract;save.rangerAuftrag=expedition.contract;persist();walkStep(0);
+ expedition.moon=false;expedition.contract=!expedition.contract;save.rangerAuftrag=expedition.contract;persist();walkStep(0);
  toast(expedition.contract?'Auftrag angenommen · Ranger am Startplatz':'Freiflug eingetragen · Ranger am Startplatz',2200);
 };
 function returnToDeck(){
@@ -2110,6 +2118,11 @@ function boardSurvey(){
  if(state!=='walk'||walkBoard.hidden)return;
  walkHeld.clear();for(const key in K)K[key]=false;
  walkHud.hidden=true;walker.visible=false;
+ if(expedition.moon){
+  courier??=createMoonCourier(scene,BASE);courier.begin();expedition.phase='moon';
+  document.body.classList.add('moonFlight');probeMesh.visible=relayFlare.visible=false;
+  enterFly();radio('Bring die Messkapsel vom Mondfeld zum Horst. Der Funkring öffnet den Transfer.',[330,494]);return;
+ }
  if(!expedition.contract){
   expedition.phase='free';document.body.classList.add('rangerFree');dockCool=4;ship.thr=HOV;ship.v.y=4;
   cp.copy(walkEye);cl.copy(walkFocus);enterFly();toast('Freiflug · W/S oder linker Stick für die Höhe. Am Horst weich aufsetzen.',3600);return;
@@ -2119,6 +2132,13 @@ function boardSurvey(){
  cp.copy(walkEye);cl.copy(walkFocus);enterFly();radio('Ich bin links. Siehst du Nilos goldenen Gleiter? Wer zuerst am Grat ist, gewinnt.',[392,494]);
 }
 function surveyStep(dt){
+ if(expedition.phase==='moon'){
+  if(courier.tick(dt,inp,ship)){
+   courier.end();document.body.classList.remove('moonFlight');expedition.moon=false;
+   save.mondkurier=true;persist();placeAt(BI,false);returnToDeck();toast('Messkapsel am Horst übergeben',4500);
+  }
+  return;
+ }
  const e=expedition,home=e.phase==='home',landing=e.phase==='landing';
  const steering=clamp(inp.roll+inp.yaw,-1,1);
  e.heading+=(steering*.70-e.heading)*(1-Math.exp(-dt*6));
@@ -2173,10 +2193,10 @@ function surveyStep(dt){
   placeAt(BI,false);returnToDeck();toast('Sonde geborgen · Landung am Horst',6000);tone('sine',392,784,.6,.05);
  }
 }
-function startRace(){expedition.phase='';if(probeMesh)probeMesh.visible=false;if(relayFlare)relayFlare.visible=false;if(pacePilot)pacePilot.visible=false;document.body.classList.remove('survey','rangerFree');initAudio();resumeAC();setCraft(raceCraft.value==='ranger'?'ranger':save.craft==='jet'?'jet':'vtol');race=true;COMBAT=false;document.body.classList.add('race');clearEnemies();cur=null;ng=0;running=false;pen=0;stats();for(const g of gates)g.m.visible=true;placeAt((gates[0].i-140+PN)%PN,false);if(ship.kind==='jet'){ship.p.y+=60;ship.v.copy(_t.set(0,0,-1).applyQuaternion(ship.q)).multiplyScalar(160);ship.thrSet=.7}cp.copy(ship.p).add(_t.set(0,6,16));enterFly();toast('Durch das leuchtende Tor starten',1800)}
+function startRace(){courier?.end();document.body.classList.remove('moonFlight');expedition.phase='';if(probeMesh)probeMesh.visible=false;if(relayFlare)relayFlare.visible=false;if(pacePilot)pacePilot.visible=false;document.body.classList.remove('survey','rangerFree');initAudio();resumeAC();setCraft(raceCraft.value==='ranger'?'ranger':save.craft==='jet'?'jet':'vtol');race=true;COMBAT=false;document.body.classList.add('race');clearEnemies();cur=null;ng=0;running=false;pen=0;stats();for(const g of gates)g.m.visible=true;placeAt((gates[0].i-140+PN)%PN,false);if(ship.kind==='jet'){ship.p.y+=60;ship.v.copy(_t.set(0,0,-1).applyQuaternion(ship.q)).multiplyScalar(160);ship.thrSet=.7}cp.copy(ship.p).add(_t.set(0,6,16));enterFly();toast('Durch das leuchtende Tor starten',1800)}
 let pState='fly';function pause(){if(state!=='fly'&&state!=='rocket')return;pState=state;state='pause';persist();if(AC)AC.suspend();showMenu(true)}
 function resume(){if(state!=='pause')return;resumeAC();if(pState==='rocket'&&RK){state='rocket';$('menu').classList.add('off');$('rhud').classList.add('on');document.body.classList.add('fly','rocket')}else enterFly()}
-function openMap(){if(state!=='fly')return;state='map';$('bigmap').classList.remove('off');requestAnimationFrame(()=>drawMap(bmx,bmC,true))}
+function openMap(){if(expedition.phase==='moon'||state!=='fly')return;state='map';$('bigmap').classList.remove('off');requestAnimationFrame(()=>drawMap(bmx,bmC,true))}
 function closeMap(){if(state!=='map')return;$('bigmap').classList.add('off');state='fly'}
 function openHangar(msg){state='hangar';$('hMsg').textContent=msg;renderHangar();$('hangar').classList.remove('off');hudEl.classList.remove('on');document.body.classList.remove('fly')}
 function renderHangar(){const m=cur?cur.m:missionDef();$('hTit').textContent=m.t;$('hTxt').textContent=m.b;$('hRw').textContent=(cur?'Läuft · ':'')+'Belohnung: '+m.xp+' XP, '+m.scrap+' Schrott';$('hProf').innerHTML=profHTML();
@@ -2208,8 +2228,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000
   else{acc=0;if(state==='pause'||state==='map')gather(dt)}
  grade.uniforms.t.value=now*.001;if(state!=='pause'&&state!=='map'){updParts(dt);updWorldFx(dt);updSnow(dt,now);for(const m of mist)m.position.x+=Math.sin(now*.0001+m.userData.ph)*dt*1.2}
  if(state!=='pause'&&state!=='map'){updNuke(dt);updMother(dt)}
-  if(state==='rocket'&&RK){updRocketFx(dt);rkCamUpd(dt);rHud(dt);slines.visible=false;plasma.visible=false}else if(state==='warp'||state==='walk'){slines.visible=false;plasma.visible=false}else{updShip(dt);updCam(dt);updLines();updGhost();updEntryFx(dt);hud(dt)}updateWingman(dt);updAudio();
- {const cy=cam.position.y,ic=sstep(1850,1960,cy)*(1-sstep(2170,2280,cy));scene.fog.density=lerp(.00042*clamp(Math.exp(-(cy-200)/2400),.1,1),.006,ic);scene.fog.color.copy(FOGC).lerp(_cW,ic);if(expedition.phase){const bend=sstep(BI+35,probeIndex,expedition.index);scene.fog.color.lerp(surveyHaze,.18+.38*bend);scene.fog.density+=bend*.00055}skyMat.uniforms.alt.value=cy;spaceView();for(const c of cloudMats){c.m.uniforms.t.value=now*.001;c.pl.position.x=cam.position.x;c.pl.position.z=cam.position.z}}
+  if(state==='rocket'&&RK){updRocketFx(dt);rkCamUpd(dt);rHud(dt);slines.visible=false;plasma.visible=false}else if(state==='warp'||state==='walk'){slines.visible=false;plasma.visible=false}else{updShip(dt);if(expedition.phase==='moon')courier.camera(cam,ship);else updCam(dt);updLines();updGhost();updEntryFx(dt);hud(dt)}updateWingman(dt);updAudio();
+ {const cy=cam.position.y,ic=sstep(1850,1960,cy)*(1-sstep(2170,2280,cy));scene.fog.density=lerp(.00042*clamp(Math.exp(-(cy-200)/2400),.1,1),.006,ic);scene.fog.color.copy(FOGC).lerp(_cW,ic);if(expedition.phase){const bend=sstep(BI+35,probeIndex,expedition.index);scene.fog.color.lerp(surveyHaze,.18+.38*bend);scene.fog.density+=bend*.00055}if(expedition.phase==='moon'&&cy>9000)scene.fog.density=0;skyMat.uniforms.vacuum.value=expedition.phase==='moon'?sstep(18000,48000,cy):0;skyMat.uniforms.alt.value=cy;spaceView();for(const c of cloudMats){c.m.uniforms.t.value=now*.001;c.pl.position.x=cam.position.x;c.pl.position.z=cam.position.z}}
   sky.position.copy(cam.position);{const fp=state==='rocket'&&RK?RK.pos:state==='warp'&&WF?WF.pos:ship.p;sun.target.position.copy(fp);sun.position.copy(fp).addScaledVector(sunDir,220)}
  composer.render()}
 
