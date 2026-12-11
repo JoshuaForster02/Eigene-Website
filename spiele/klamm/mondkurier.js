@@ -54,14 +54,40 @@ export function createMoonCourier(scene, home) {
     const skid=new THREE.Mesh(new THREE.BoxGeometry(.32,.23,3.8),gray);skid.position.set(x,-1,0);landingGear.add(skid);
   }
   const drive=new THREE.Mesh(new THREE.TorusGeometry(1.45,.14,8,24),ice);drive.position.z=2;
-  modules.add(launchStage,landingGear,drive);
+  const hullBlocks = new THREE.Group();
+  const hullBlockGeo = new THREE.BoxGeometry(1.13,.53,1.39);
+  const hullMaterial = new THREE.MeshStandardMaterial({color:0x537989,metalness:.45,roughness:.36});
+  const hullBlockPool=Array.from({length:15},()=>{
+    const block=new THREE.Mesh(hullBlockGeo,hullMaterial);
+    hullBlocks.add(block);return block;
+  });
+  const fixtures = new THREE.Group();
+  const fixtureParts = {
+    start:new THREE.Mesh(new THREE.BoxGeometry(1.13,.6,1.39),brass),
+    drive:new THREE.Mesh(new THREE.BoxGeometry(1.13,.45,1.39),ice),
+    gear:new THREE.Mesh(new THREE.BoxGeometry(1.13,.35,1.39),gray)
+  };
+  fixtures.add(...Object.values(fixtureParts));
+  modules.add(launchStage,landingGear,drive,hullBlocks,fixtures);
   root.visible=false;
   let crossed=false,phase='', t=0, offset=0, height=34, contact=0;
-  let design, shotTime=0, cameraReady=false;
+  let design, load=1, shotTime=0, cameraReady=false;
   const base = new THREE.Vector3();
   function next(stage){phase=stage;t=0;contact=0;shotTime=0}
   function prepare(build, craft){
     design=build;craft.add(modules);cameraReady=false;
+    const grid=build.grid||[];
+    load=1+grid.filter(part=>part==='hull').length*.035;
+    const place=(model,index)=>model.position.set((index%5-2)*1.3,.52,(Math.floor(index/5)-1)*1.55);
+    for(const [kind,model] of Object.entries(fixtureParts)){
+      const index=grid.indexOf(kind);
+      model.visible=index>=0;
+      if(model.visible)place(model,index);
+    }
+    hullBlockPool.forEach((model,index)=>{
+      model.visible=grid[index]==='hull';
+      if(model.visible)place(model,index);
+    });
     launchStage.scale.setScalar(build.start==='burst'?1.16:.92);
     drive.scale.setScalar(build.drive==='sail'?1.24:.88);
     landingGear.scale.x=build.gear==='wide'?1.35:1;
@@ -95,7 +121,7 @@ export function createMoonCourier(scene, home) {
     const side=THREE.MathUtils.clamp(input.yaw+input.roll,-1,1);
     const thrust=Math.max(0,input.thr);
     if(phase!=='landed')offset=THREE.MathUtils.clamp(offset+side*dt*(design.drive==='sail'?13:16),-26,26);
-    const advance=(seconds)=>{t=Math.min(1,t+dt*(.22+thrust)/seconds);return t*t*(3-2*t)};
+    const advance=(seconds)=>{t=Math.min(1,t+dt*(.22+thrust)/(seconds*load));return t*t*(3-2*t)};
     if(phase==='ascent'){
       if(t>0||thrust>.12)exhaust.visible=true;
       if(t===0&&thrust<=.12)base.copy(start);

@@ -90,7 +90,7 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
   <div class="card glass">
     <header class="flight-title"><span>SEKTOR 07 <i></i> AUSSENPOSTEN HORST</span><h1>Clam</h1></header>
     <div class="prof num" id="prof"></div>
-    <div class="acts flight-entries"><button id="resume" class="pri" hidden>Flug fortsetzen</button><button id="bCamp" class="pri"><b>Kampagne</b><small>Das verlorene Signal</small></button><button id="bRace"><b>Zeitfahren</b><small>14 Tore durch den Canyon</small></button></div>
+    <div class="acts flight-entries"><button id="resume" class="pri" hidden>Flug fortsetzen</button><button id="bCamp" class="pri"><b>Kampagne</b><small>Das verlorene Signal</small></button><button id="bMoonBuild" type="button"><b>Schiff bauen</b><small>Raketenwerkstatt am Horst</small></button><button id="bRace"><b>Zeitfahren</b><small>14 Tore durch den Canyon</small></button></div>
     <p class="best num" id="bestM"></p>
     <div class="row"><label for="raceCraft">Flugzeug fürs Zeitfahren</label><select id="raceCraft"><option value="current">Aus dem Hangar</option><option value="ranger">Ranger · Erkundungsflieger</option></select></div>
     <details id="flightSetup"><summary>Flugoptionen</summary>
@@ -126,13 +126,17 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
     <div class="acts hangar-actions"><button id="hMenu">Menü</button><button id="hWalk" type="button">Aussteigen</button><button id="hGo" class="pri">Abheben</button></div>
   </div>
 </div>
-<section id="walkHud" hidden aria-label="Zu Fuß am Horst"><div class="glass"><strong id="walkPlace">Horst · Landeplattform</strong><small>Zum Ranger auf der Plattform ↓ · E zum Einsteigen</small><button id="windRead" hidden type="button"></button> <button id="moonWorkshop" hidden type="button">Raketenwerkstatt</button> <button id="moonChoice" hidden type="button">Mondkurier annehmen</button> <button id="contractChoice" type="button" hidden></button> <button id="walkView" aria-pressed="false" hidden type="button">Panorama</button> <button id="walkBoard" hidden type="button">Einsteigen</button> <button id="walkBack" type="button">Zum Hangar</button></div><div class="walkPad" role="group" aria-label="Zu Fuß steuern"><button data-walk="up" aria-label="Vorwärts">↑</button><button data-walk="left" aria-label="Links">←</button><button data-walk="down" aria-label="Rückwärts">↓</button><button data-walk="right" aria-label="Rechts">→</button></div></section>
+<section id="walkHud" hidden aria-label="Zu Fuß am Horst"><div class="glass"><strong id="walkPlace">Horst · Landeplattform</strong><small>Zum Ranger auf der Plattform ↓ · E zum Einsteigen</small><button id="windRead" hidden type="button"></button> <button id="moonToPad" hidden type="button">Zum Ranger</button> <button id="moonWorkshop" hidden type="button">Raketenwerkstatt</button> <button id="moonChoice" hidden type="button">Mondkurier annehmen</button> <button id="contractChoice" type="button" hidden></button> <button id="walkView" aria-pressed="false" hidden type="button">Panorama</button> <button id="walkBoard" hidden type="button">Einsteigen</button> <button id="walkBack" type="button">Zum Hangar</button></div><div class="walkPad" role="group" aria-label="Zu Fuß steuern"><button data-walk="up" aria-label="Vorwärts">↑</button><button data-walk="left" aria-label="Links">←</button><button data-walk="down" aria-label="Rückwärts">↓</button><button data-walk="right" aria-label="Rechts">→</button></div></section>
 <dialog id="moonBuilder" aria-labelledby="builderTitle"><form method="dialog">
 <h2 id="builderTitle">Raketenwerkstatt am Horst</h2>
 <p>Rüste den Ranger mit drei zivilen Flugmodulen aus.</p>
 <label>Startstufe<select id="buildStart"><option value="">Stufe wählen</option><option value="burst">Funke · schneller Aufstieg</option><option value="steady">Glut · ruhiger Aufstieg</option></select></label>
 <label>Transferantrieb<select id="buildDrive"><option value="">Antrieb wählen</option><option value="pulse">Puls · kurze Transferzeit</option><option value="sail">Segel · feinere Seitensteuerung</option></select></label>
 <label>Landemodul<select id="buildGear"><option value="">Landemodul wählen</option><option value="wide">Kufen · größere Landetoleranz</option><option value="soft">Dämpfer · langsameres Absetzen</option></select></label>
+<fieldset id="buildPalette"><legend>Bauteil wählen</legend>
+<button type="button" data-part="start">Start</button><button type="button" data-part="drive">Transfer</button><button type="button" data-part="gear">Landung</button><button type="button" data-part="hull">Rumpf</button><button type="button" data-part="erase">Entfernen</button>
+</fieldset><p>Wähle ein Bauteil und tippe auf ein Feld. Die Mitte ist das Cockpit.</p>
+<div id="buildGrid" aria-label="Ranger von oben · Bug oben"></div>
 <p id="builderStatus" aria-live="polite"></p>
 <div class="acts"><button value="close">Schließen</button><button id="buildInstall" value="install" class="pri" disabled>Module montieren</button></div>
 </form></dialog><div id="bigmap" class="ov off"><div class="mapwrap glass"><canvas id="bm"></canvas><button class="tog" id="bmZoom" style="position:absolute;left:18px;top:18px">Region</button><button class="ib" id="bmClose" aria-label="Karte schließen">✕</button></div></div>
@@ -257,6 +261,15 @@ body.touch.fly #touch{display:block}
 #moonBuilder label{display:grid;gap:5px;margin:12px 0}
 #moonBuilder select{min-height:44px;background:#1a303d;color:white;border:1px solid #698894;border-radius:7px;padding:8px;font:inherit}
 #moonBuilder button{min-height:44px}
+#buildPalette{display:flex;flex-wrap:wrap;gap:4px;padding:5px;border:0;margin:0}
+#buildPalette button,#buildGrid button{border:1px solid #76949f;border-radius:6px;background:#1a303d;color:white;padding:3px 6px}
+#buildPalette [aria-pressed=true]{background:#325c68;outline:2px solid #88e4ea}
+#buildGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px}
+#buildGrid button{font-size:clamp(10px,2.7vw,13px)}
+#buildGrid [data-kind=start]{background:#70451b}
+#buildGrid [data-kind=drive]{background:#215e74}
+#buildGrid [data-kind=gear]{background:#426246}
+#buildGrid [data-kind=hull]{background:#55566a}
 #moonBanner{position:fixed;top:24%;left:0;right:0;text-align:center;pointer-events:none;color:#f0f9ff;letter-spacing:.18em;text-shadow:0 2px 12px #020508;font-size:clamp(16px,4vw,36px);z-index:16;opacity:0;transition:opacity .45s}
 #moonBanner.on{opacity:1}
 #windNav{min-height:44px;background:#143337;color:white;border:1px solid #72bdb6;border-radius:8px;padding:5px 9px;pointer-events:auto}
@@ -435,7 +448,7 @@ body:has(#space:not(.off),#warpHud:not(.off)) #bigmap{visibility:hidden;pointer-
 <style>#radar{position:absolute;left:calc(12px + var(--sl));bottom:calc(12px + var(--sb));width:150px;height:150px;border-radius:50%;display:none;border:1px solid rgba(120,255,170,.3)}@media(max-width:720px){#radar{width:112px;height:112px}}</style>
 
 <script type="module">
-import {createMoonCourier} from "./mondkurier.js?v=startdeck";
+import {createMoonCourier} from "./mondkurier.js?v=bauraster";
 {
 const $=id=>document.getElementById(id);
 const setLoad=(t,p)=>{$('lt').textContent=t;$('lp').style.width=(p*100).toFixed(0)+'%'};
@@ -1209,10 +1222,19 @@ function stopWalk(){
  walkHeld.clear();for(const key in K)K[key]=false;courier?.end();expedition.moon=false;expedition.phase='';document.body.classList.remove('survey','rangerFree');if(probeMesh)probeMesh.visible=false;if(relayFlare)relayFlare.visible=false;if(pacePilot)pacePilot.visible=false;
  walker.visible=false;S_.g.visible=camMode!==1;walkHud.hidden=true;openHangar('Zurück im Hangar.');
 }
+let moonWalkToPad=false;
+$('moonToPad').onclick=()=>{moonWalkToPad=true;panorama=false};
 function walkStep(dt){
  const held=key=>[...walkHeld.values()].includes(key);
  const dx=Number(!!(K.KeyD||K.ArrowRight||held('right')))-Number(!!(K.KeyA||K.ArrowLeft||held('left')));
  const dz=Number(!!(K.KeyW||K.ArrowUp||held('up')))-Number(!!(K.KeyS||K.ArrowDown||held('down')));
+ if(dx||dz||!expedition.moon)moonWalkToPad=false;
+ if(moonWalkToPad){
+  walkPos.z=Math.max(9,walkPos.z-dt*7);
+  walkPos.x=lerp(walkPos.x,3,Math.min(1,dt*6));
+  walker.rotation.y=Math.PI;
+  if(walkPos.z<=9)moonWalkToPad=false;
+ }
  const stride=(panorama?0:dt)*6.2/(Math.hypot(dx,dz)||1);
  walkPos.x=clamp(walkPos.x+dx*stride,-6.5,6.5);walkPos.z=clamp(walkPos.z-dz*stride,4,45);
  walker.position.copy(walkPos);if(dx||dz)walker.rotation.y=Math.atan2(dx,-dz);
@@ -1224,7 +1246,7 @@ function walkStep(dt){
  $('windRead').textContent=job==='pult'?'Windprofil übertragen':job==='mast'?'Wind am Mast messen':'Windprofil aufnehmen';
  walkHud.querySelector('small').textContent=atWind
   ?(job==='mast'?'S / ↓ zum Messmast':job==='pult'?'W / ↑ zurück zum Messpult':job==='fertig'?'Windprofil archiviert · W / ↑ zum Ranger':'S / ↓ zum Messpult · W / ↑ zum Ranger')
-  :expedition.moon?(walkPos.z<=13?'E oder „Mondflug: Einsteigen“ · Schub erst an Bord':'Mondflug bereit · W / ↑ zum Startplatz')
+  :expedition.moon?(walkPos.z<=13?'E oder „Mondflug: Einsteigen“ · Schub erst an Bord':'Mondflug bereit · „Zum Ranger“ oder W / ↑')
   :'W / ↑ zum Ranger · S / ↓ zur Leitstelle';
  $('moonChoice').hidden=terminal.hidden;
  $('moonWorkshop').hidden=terminal.hidden;
@@ -1233,7 +1255,7 @@ function walkStep(dt){
  terminal.textContent=expedition.contract?'Sondenauftrag ablegen · frei fliegen':'Sondenauftrag annehmen';
  const label=atWind?(mast?'Windwarte · Messmast':panel?'Windwarte · Messpult':'Windwarte · Landesteg'):walkPos.z>29?'Horst · Ranger-Hangar':walkPos.z>13?'Horst · Einsatzleitstelle':'Horst · Landeplattform';
  if(walkPlace.textContent!==label)walkPlace.textContent=label;
- const atPad=walkPos.z<=13;walkBoard.hidden=!atPad;walkBoard.textContent=expedition.moon?'Mondflug: Einsteigen':'Einsteigen';walkView.hidden=walkPos.z<=29;
+ const atPad=walkPos.z<=13;$('moonToPad').hidden=!expedition.moon||atPad||moonWalkToPad;walkBoard.hidden=!atPad;walkBoard.textContent=expedition.moon?'Mondflug: Einsteigen':'Einsteigen';walkView.hidden=walkPos.z<=29;
  if(walkView.hidden&&panorama){panorama=false;walkView.textContent='Panorama';walkView.setAttribute('aria-pressed','false')}
  walkEye.copy(walkPos).add(walkFocus.set(panorama?-1.5:0,panorama?1.65:2.6,panorama?.3:7.6));walkWorld.localToWorld(walkEye);
  walkFocus.set(walkPos.x+(panorama?-30:0),walkPos.y+(panorama?2.3:1.25),walkPos.z+(panorama?6:-1.4));walkWorld.localToWorld(walkFocus);
@@ -2157,21 +2179,65 @@ function radio(line, notes){
 }
 let courier,moonBannerTimer,moonStage;
 const builder=$('moonBuilder'),buildFields=['buildStart','buildDrive','buildGear'].map($);
-function readBuild(){return Object.fromEntries(buildFields.map((field,i)=>[['start','drive','gear'][i],field.value]))}
+const partLabels={start:'Start',drive:'Transfer',gear:'Landung',hull:'Rumpf'};
+const cockpitCell=7;
+let draftGrid=[],activePart='start';
+const palette=[...$('buildPalette').querySelectorAll('button')];
+const cells=Array.from({length:15},(_,index)=>{
+ const cell=document.createElement('button');cell.type='button';
+ cell.disabled=index===cockpitCell;
+ cell.onclick=()=>{
+  if(activePart==='erase')draftGrid[index]=null;
+  else{
+   if(activePart!=='hull'){
+    const previous=draftGrid.indexOf(activePart);
+    if(previous!==-1)draftGrid[previous]=null;
+   }
+   draftGrid[index]=activePart;
+  }
+  validateBuild();
+ };
+ $('buildGrid').append(cell);return cell;
+});
+for(const button of palette)button.onclick=()=>{activePart=button.dataset.part;validateBuild()};
+function readBuild(){
+ const [start,drive,gear]=buildFields.map(field=>field.value);
+ return {start,drive,gear,grid:[...draftGrid]};
+}
 function validateBuild(){
- const ready=buildFields.every(field=>field.value);
+ for(const button of palette)button.setAttribute('aria-pressed',String(button.dataset.part===activePart));
+ cells.forEach((cell,index)=>{
+  const kind=draftGrid[index];
+  cell.dataset.kind=kind||'';
+  cell.textContent=index===cockpitCell?'Cockpit':partLabels[kind]||'＋';
+  cell.setAttribute('aria-label','Reihe '+(Math.floor(index/5)+1)+', Feld '+(index%5+1)+': '+(kind?partLabels[kind]:index===cockpitCell?'Cockpit':'frei'));
+ });
+ const configured=buildFields.every(field=>field.value);
+ const required=['start','drive','gear'];
+ const placed=required.every(part=>draftGrid.includes(part));
+ // Every mounted block must connect orthogonally to the cockpit.
+ const connected=new Set([cockpitCell]);
+ for(const index of connected){
+  for(const other of [index-5,index+5,index%5?index-1:-1,index%5<4?index+1:-1]){
+   if(draftGrid[other])connected.add(other);
+  }
+ }
+ const attached=draftGrid.every((part,index)=>!part||connected.has(index));
+ const ready=configured&&placed&&attached;
  $('buildInstall').disabled=!ready;
- $('builderStatus').textContent=ready?'Alle Module bereit zur Montage.':'Wähle eine Startstufe, einen Transferantrieb und ein Landemodul.';
+ $('builderStatus').textContent=!configured?'Wähle die drei Modulvarianten.':!placed?'Platziere Start, Transfer und Landung im Raster.':!attached?'Verbinde alle Blöcke über ihre Kanten mit dem Cockpit.':'Bereit zum Montieren.';
 }
 for(const field of buildFields)field.onchange=validateBuild;
 $('moonWorkshop').onclick=()=>{
  const design=save.moonBuild||{};
+ draftGrid=Array.from({length:15},(_,index)=>index===cockpitCell?null:design.grid?.[index]||null);
+ activePart='start';
  for(const [i,key] of ['start','drive','gear'].entries())buildFields[i].value=design[key]||'';
  validateBuild();builder.showModal();
 };
 $('buildInstall').onclick=()=>{
- if(!buildFields.every(field=>field.value))return;
- save.moonBuild=readBuild();persist();prepareMoonRanger();walkStep(0);toast('Mondflug bereit · W / ↑ zum Startplatz',4000);
+ if($('buildInstall').disabled)return;
+ save.moonBuild=readBuild();persist();prepareMoonRanger();walkStep(0);toast('Mondflug bereit · „Zum Ranger“ oder W / ↑',4000);
 };
 function showMoonStage(stage){
  const titles={ascent:'HORST · ABHEBEN',orbit:'IM ERDSCHATTEN',transfer:'TRANSFER ZUM MOND',descent:'MONDFELD · ANFLUG',landed:'MONDLANDUNG',return:'HEIMWÄRTS'};
@@ -2322,7 +2388,7 @@ document.querySelectorAll('#craft button').forEach(b=>b.onclick=()=>{setCraft(b.
 $('ups').onclick=e=>{const b=e.target.closest('button[data-u]');if(!b)return;if(b.dataset.u==='nuke'){if(save.lvl>=3&&save.scrap>=400){save.scrap-=400;save.nukes++;persist();sfxPickup();renderHangar()}return}const k=b.dataset.u,l=save.up[k],c=UCOST[l];if(l>=5||save.scrap<c||save.lvl<l+1)return;save.scrap-=c;save.up[k]++;stats();pc.shield=ST.shMax;pc.msl=ST.mslMax;persist();sfxPickup();renderHangar()};
 $('hGo').onclick=()=>{initAudio();resumeAC();if(!cur){startMission();toast(cur.m.t,1600)}dockCool=3;if(ship.kind==='jet')airStart();else ship.v.y=6;enterFly();if(save.mi===0&&!document.body.classList.contains('touch'))setTimeout(()=>toast('Feuer: Leertaste oder Klick · Rakete: F',2600),1700)};
 $('hMenu').onclick=()=>{$('hangar').classList.add('off');state='menu';showMenu(false)};
-$('bCamp').onclick=startCampaign;$('bRace').onclick=startRace;$('resume').onclick=resume;
+$('bCamp').onclick=startCampaign;$('bMoonBuild').onclick=()=>{startCampaign();$('moonWorkshop').click()};$('bRace').onclick=startRace;$('resume').onclick=resume;
 let rsArm=false;$('bReset').onclick=()=>{if(!rsArm){rsArm=true;$('bReset').textContent='Wirklich zurücksetzen? Nochmal tippen';return}rsArm=false;$('bReset').textContent='Fortschritt zurückgesetzt';Object.assign(save,{lvl:1,xp:0,scrap:0,mi:0,relays:0,nest:0,up:{gun:0,msl:0,shd:0,hul:0,eng:0,cool:0}});contract=null;cur=null;persist();stats();applySaveWorld();$('prof').innerHTML=profHTML();$('resume').hidden=true};
 
 /* ---------- Gate visuals ---------- */
