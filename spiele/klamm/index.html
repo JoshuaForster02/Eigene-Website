@@ -126,7 +126,7 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
     <div class="acts hangar-actions"><button id="hMenu">Menü</button><button id="hWalk" type="button">Aussteigen</button><button id="hGo" class="pri">Abheben</button></div>
   </div>
 </div>
-<section id="walkHud" hidden aria-label="Zu Fuß am Horst"><div class="glass"><strong id="walkPlace">Horst · Landeplattform</strong><small>Zum Ranger auf der Plattform ↓ · E zum Einsteigen</small><button id="walkView" aria-pressed="false" hidden type="button">Panorama</button> <button id="walkBoard" hidden type="button">Einsteigen</button> <button id="walkBack" type="button">Zum Hangar</button></div><div class="walkPad" role="group" aria-label="Zu Fuß steuern"><button data-walk="up" aria-label="Vorwärts">↑</button><button data-walk="left" aria-label="Links">←</button><button data-walk="down" aria-label="Rückwärts">↓</button><button data-walk="right" aria-label="Rechts">→</button></div></section>
+<section id="walkHud" hidden aria-label="Zu Fuß am Horst"><div class="glass"><strong id="walkPlace">Horst · Landeplattform</strong><small>Zum Ranger auf der Plattform ↓ · E zum Einsteigen</small><button id="contractChoice" type="button" hidden></button> <button id="walkView" aria-pressed="false" hidden type="button">Panorama</button> <button id="walkBoard" hidden type="button">Einsteigen</button> <button id="walkBack" type="button">Zum Hangar</button></div><div class="walkPad" role="group" aria-label="Zu Fuß steuern"><button data-walk="up" aria-label="Vorwärts">↑</button><button data-walk="left" aria-label="Links">←</button><button data-walk="down" aria-label="Rückwärts">↓</button><button data-walk="right" aria-label="Rechts">→</button></div></section>
 <div id="bigmap" class="ov off"><div class="mapwrap glass"><canvas id="bm"></canvas><button class="tog" id="bmZoom" style="position:absolute;left:18px;top:18px">Region</button><button class="ib" id="bmClose" aria-label="Karte schließen">✕</button></div></div>
 
 <style>
@@ -180,7 +180,7 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
 </style>
 <div id="hud">
   <div id="xp"><i></i></div>
-  <div class="tl glass"><div class="mt"><b id="lv">Lv 1</b> · <span id="mtit"></span></div><div id="mobj"></div><div id="tm" class="num"></div></div>
+  <div class="tl glass"><div class="mt"><b id="lv">Lv 1</b> · <span id="mtit"></span></div><div id="mobj"></div><div id="surveyControls"><button id="guidance" type="button"></button><button id="handoff" type="button" hidden>Juna übernimmt</button></div><div id="tm" class="num"></div></div>
   <div class="tc glass">
     <div class="k"><b id="spd" class="num">0</b><span>km/h</span></div>
     <div class="k"><b id="alt" class="num">0</b><span id="altL">m Grund</span></div>
@@ -244,6 +244,7 @@ body.touch.fly #touch{display:block}
 #flrB{top:calc(max(32%,188px) + 62px);right:calc(92px + var(--sr));width:54px;height:54px;font-size:11px}
 #nukeB{top:max(32%,188px);right:calc(92px + var(--sr));width:54px;height:54px;font-size:11px;border-color:#ff5a3a;color:#ff7a5a}
 #fire{top:calc(max(32%,188px) + 140px);width:70px;height:70px;right:calc(13px + var(--sr))}
+#surveyControls{display:none}body.survey.fly #surveyControls{display:flex;gap:4px;pointer-events:auto;flex-wrap:wrap}#surveyControls button{min-height:44px;background:#16252b;color:#e6f4f3;border:1px solid #58747a;border-radius:8px;padding:3px 7px;font-size:12px}#surveyControls button[hidden]{display:none}body.survey:not(.rangerFree) #bMode,body.rangerFree #surveyControls{display:none}
 body.survey :is(#fire,#msl,#nukeB,#stat,#cross){display:none!important}
 body.race #fire,body.race #msl,body.race #nukeB,body.race #stat,body.race #cross{display:none!important}
 </style>
@@ -476,7 +477,7 @@ function baseH(x,z,d){
  h+=sstep(.8,1,e)*420*(.6+.4*rd);
  return fk>0?lerp(h,fh,fk):h}
 /* ---------- Points of interest (layout, before terrain generation) ---------- */
-const BI=250,BASE={x:PX[250],z:PZ[250],y:18,t:new V3(),n:new V3()};
+const BI=250,BASE={x:PX[250],z:PZ[250],y:170,t:new V3(),n:new V3()};
 FLAT.push({x:BASE.x,z:BASE.z,r0:55,r1:95,h:18,w:50});
 const NI=Math.floor(PN*.56),NEST={x:0,z:0,y:0,c:new V3(),active:false,done:false,dorm:null};
 {const j=(NI+5)%PN,j0=(NI-5+PN)%PN,tx=PX[j]-PX[j0],tz=PZ[j]-PZ[j0],l=Math.hypot(tx,tz),nx=-tz/l,nz=tx/l;
@@ -492,6 +493,10 @@ const ECHO={x:Math.cos(.95)*6200,z:Math.sin(.95)*6200,y:0,R:800,SEGS:128,ready:f
 function hFar(x,z){const fx=clamp((x+FR)/FC,0,FSEG-.001),fz=clamp((z+FR)/FC,0,FSEG-.001),ix=fx|0,iz=fz|0,tx=fx-ix,tz=fz-iz,i=iz*FHN+ix;return(FHT[i]*(1-tx)+FHT[i+1]*tx)*(1-tz)+(FHT[i+FHN]*(1-tx)+FHT[i+FHN+1]*tx)*tz}
 function hEcho(x,z){const c=ECHO.R*2/ECHO.SEGS,fx=clamp((x-ECHO.x+ECHO.R)/c,0,ECHO.SEGS-.001),fz=clamp((z-ECHO.z+ECHO.R)/c,0,ECHO.SEGS-.001),ix=fx|0,iz=fz|0,tx=fx-ix,tz=fz-iz,i=iz*129+ix;return(EHT[i]*(1-tx)+EHT[i+1]*tx)*(1-tz)+(EHT[i+129]*(1-tx)+EHT[i+130]*tx)*tz}
 function hAt(x,z){if((Math.abs(x)<H0&&Math.abs(z)<H0)||!farReady)return hDetail(x,z);if(ECHO.ready&&Math.abs(x-ECHO.x)<ECHO.R&&Math.abs(z-ECHO.z)<ECHO.R)return hEcho(x,z);return hFar(x,z)}
+function flightFloor(pos){
+ const ground=hAt(pos.x,pos.z);
+ return pos.y>=BASE.y-1.6&&Math.hypot(pos.x-BASE.x,pos.z-BASE.z)<16?Math.max(ground,BASE.y+.5):ground;
+}
 function nAt(x,z,o){return o.set(hAt(x-1.5,z)-hAt(x+1.5,z),3,hAt(x,z-1.5)-hAt(x,z+1.5)).normalize()}
 
 /* ---------- Renderer ---------- */
@@ -777,12 +782,12 @@ let tt=0,inp={thr:0,yaw:0,pitch:0,roll:0,boost:false};
 function hit(imp,at){if(imp<=4||!ship.alive)return;ship.hull-=(imp-4)/30*100/ST.hullMax;ship.hitT=0;shake=Math.min(1,shake+imp/28);sparks(at||ship.p,imp);thud(imp);if(ship.hull<=0){ship.hull=0;crash()}}
 function step(dt){
  if(state!=='fly')return;
- if(expedition.phase){surveyStep(dt);return}
+ if(expedition.phase&&expedition.phase!=='free'){surveyStep(dt);return}
  const s=ship;
  if(!s.alive){s.dead-=dt;if(s.dead<=0)respawn();return}
  s.prev.copy(s.p);const A=s.kind==='jet'?PJ:P;
  const up=_up.set(0,1,0).applyQuaternion(s.q),fw=_fw.set(0,0,-1).applyQuaternion(s.q);
- s.agl=s.p.y-hAt(s.p.x,s.p.z);
+ s.agl=s.p.y-flightFloor(s.p);
  const rho=rhoAt(s.p.y),rf=rho/1.225;
  const ws=(1+clamp((s.p.y-200)/200,0,1)*2)*(s.p.y>2500?2.2:1);
  _wind.set(noise(tt*.07,3)*4*ws,noise(tt*.11,9)*1.2*ws,noise(tt*.07,17)*4*ws);
@@ -852,7 +857,7 @@ function step(dt){
  _dq.set(s.w.x*dt*.5,s.w.y*dt*.5,s.w.z*dt*.5,1);s.q.multiply(_dq).normalize();
  const lim=59000;for(const k of['x','z'])if(Math.abs(s.p[k])>lim){if(s.p.y>3500){const d=-Math.sign(s.p[k])*118000;s.p[k]+=d;s.prev[k]+=d;cp[k]+=d;cl[k]+=d;fly.ok=false}else{s.p[k]=Math.sign(s.p[k])*lim;s.v[k]*=-.3}}
  const ceil=s.kind==='jet'?30000:15000;if(s.p.y>ceil){s.p.y=ceil;s.v.y=Math.min(s.v.y,0)}
- const h=hAt(s.p.x,s.p.z),cr=.95;
+ const h=flightFloor(s.p),cr=.95;
  if(s.p.y-cr<h){nAt(s.p.x,s.p.z,_n);const vn=s.v.dot(_n),imp=-Math.min(vn,0),pen=h-(s.p.y-cr);
   if(_n.y<.55||pen>3){if(imp>36)return crash();s.p.copy(s.prev);if(s.p.y-cr<hAt(s.p.x,s.p.z))s.p.y=hAt(s.p.x,s.p.z)+cr+1;s.v.addScaledVector(_n,1.3*imp);s.v.multiplyScalar(lerp(.97,.6,clamp(imp/30,0,1)));s.w.z+=(Math.random()-.5)*imp*.12;s.w.x+=(Math.random()-.5)*imp*.06;hit(imp);if(!s.alive)return}
   else{if(imp>22||(up.dot(_n)<.3&&sp>14))return crash();if(imp>6){hit(imp);if(!s.alive)return}
@@ -1106,6 +1111,10 @@ function buildWalkDeck(g){
   box(.12,.15,31,x,1.02,30,lamp);
   for(const z of [30,39,46])box(.25,5,.3,x,3,z,trim);
  }
+ box(14,.4,14,0,5.5,22,shell);
+ const glazing=new THREE.MeshStandardMaterial({color:0xb5dce5,roughness:.15,metalness:.32,transparent:true,opacity:.23});
+ for(const x of [-7,7]){box(.15,4.5,13,x,3,22,glazing);box(.23,5,.25,x,3,16,trim)}
+ box(2.8,1.2,1.1,-4,.98,22,trim);box(2.5,.78,.12,-4,1.95,22,lamp);
  box(14,4.7,.35,0,2.85,46,shell);
  box(9,.08,.28,0,4.95,41,lamp);
  walker=new THREE.Group();
@@ -1122,7 +1131,7 @@ function startWalk(){
 }
 function stopWalk(){
  if(state!=='walk')return;
- walkHeld.clear();for(const key in K)K[key]=false;expedition.phase='';document.body.classList.remove('survey');if(probeMesh)probeMesh.visible=false;
+ walkHeld.clear();for(const key in K)K[key]=false;expedition.phase='';document.body.classList.remove('survey','rangerFree');if(probeMesh)probeMesh.visible=false;if(relayFlare)relayFlare.visible=false;if(pacePilot)pacePilot.visible=false;
  walker.visible=false;S_.g.visible=camMode!==1;walkHud.hidden=true;openHangar('Zurück im Hangar.');
 }
 function walkStep(dt){
@@ -1132,7 +1141,9 @@ function walkStep(dt){
  const stride=dt*6.2/(Math.hypot(dx,dz)||1);
  walkPos.x=clamp(walkPos.x-dx*stride,-6.5,6.5);walkPos.z=clamp(walkPos.z+dz*stride,4,45);
  walker.position.copy(walkPos);if(dx||dz)walker.rotation.y=Math.atan2(-dx,dz);
- const label=walkPos.z>29?'Horst · Aussichtslounge':walkPos.z>13?'Horst · Verbindungssteg':'Horst · Landeplattform';
+ const terminal=$('contractChoice');terminal.hidden=expedition.phase!=='deck'||walkPos.z<16||walkPos.z>29;
+ terminal.textContent=expedition.contract?'Sondenauftrag ablegen · frei fliegen':'Sondenauftrag annehmen';
+ const label=walkPos.z>29?'Horst · Ranger-Hangar':walkPos.z>13?'Horst · Einsatzleitstelle':'Horst · Landeplattform';
  if(walkPlace.textContent!==label)walkPlace.textContent=label;
  const atPad=walkPos.z<=13;walkBoard.hidden=!atPad;walkView.hidden=walkPos.z<=29;
  if(walkView.hidden&&panorama){panorama=false;walkView.textContent='Panorama';walkView.setAttribute('aria-pressed','false')}
@@ -1167,6 +1178,21 @@ function buildBase(){
  const conc=M_(0x6d737a,.92,.05),metal=M_(0x3b4249,.55,.55),white=M_(0xd8dce0,.45,.15),dark=M_(0x16191c,.6,.4),glass=M_(0x0b1218,.05,.9),orange=M_(0x8a5a2e,.7,.3),teal=M_(0x47575c,.7,.3);
  const amb=glowB(new THREE.Color(3.2,1.9,.5)),warm=glowB(new THREE.Color(4,3.4,2.6)),red=glowB(new THREE.Color(5,.3,.2)),mark=glowB(new THREE.Color(.85,.87,.9));
  const add=(geo,mat,x,y,z,ry=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;g.add(m);return m};
+ const towerHeight=BASE.y-16;
+ const cloudLayer=new THREE.SpriteMaterial({map:softTex,color:0xd6e3e4,transparent:true,opacity:.22,depthWrite:false});
+ for(const [x,y,z,w] of [[-75,-46,38,150],[45,-53,62,120],[85,-62,-16,110]]){
+  const wisp=new THREE.Sprite(cloudLayer);wisp.position.set(x,y,z);wisp.scale.set(w,16,1);g.add(wisp);
+ }
+ add(new THREE.BoxGeometry(24,towerHeight,22),metal,0,-towerHeight/2,36);
+ for(const x of [-12,12])add(new THREE.BoxGeometry(.42,towerHeight,1),warm,x,-towerHeight/2,27);
+ add(new THREE.BoxGeometry(34,2.2,58),white,0,-1,19);
+ for(const side of [-1,1]){
+  const brace=add(new THREE.BoxGeometry(1.3,39,1.4),metal,side*8,-15,17);brace.rotation.x=-.68;
+  add(new THREE.BoxGeometry(.22,4.6,17),new THREE.MeshStandardMaterial({color:0x89bac9,metalness:.24,roughness:.18,transparent:true,opacity:.27}),side*7,2.9,37);
+ }
+ add(new THREE.BoxGeometry(106,2.8,73),dark,-9,-2.8,6);
+ add(new THREE.BoxGeometry(16,towerHeight,16),conc,-39,-towerHeight/2,2);
+ add(new THREE.BoxGeometry(13,towerHeight,13),metal,33,-towerHeight/2,17);
  add(new THREE.CylinderGeometry(15,15.6,.5,6),white,0,.25,0);
  const ring=new THREE.Mesh(new THREE.RingGeometry(9.6,10.4,6),amb);ring.rotation.x=-Math.PI/2;ring.position.y=.52;g.add(ring);
  for(const[w,h,x]of[[1.2,7,-2],[1.2,7,2],[4,1.1,0]]){const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mark);p.rotation.x=-Math.PI/2;p.position.set(x,.53,0);g.add(p)}
@@ -1349,7 +1375,7 @@ function onKill(e){if(!cur)return;const st=cur.m.steps[cur.si];if(!st)return;
  else if(st.k==='nest'){if(e.type==='gen'&&!ENEMIES.some(x=>x.alive&&x.type==='gen')){const c=ENEMIES.find(x=>x.alive&&x.type==='core');if(c){c.inv=false;toast('Der Schild des Kerns ist gefallen',2200)}}
   if(e.type==='core'){NEST.done=true;NEST.active=false;save.nest=1;persist();for(let i=0;i<6;i++)setTimeout(()=>{explode(_e1.set(NEST.c.x+(Math.random()-.5)*40,NEST.c.y+(Math.random()-.5)*30,NEST.c.z+(Math.random()-.5)*40));boom(1)},i*250);toast('Nest zerstört',2600);nextStep()}}}
 const _ob=new V3();
-function objective(){if(expedition.phase)return expedition.phase==='out'?{p:probeMesh.position,l:'Sondensignal'}:{p:surveyPoint.set(BASE.x,BASE.y+2,BASE.z),l:'Horst'};if(race){const g=gates[ng];return{p:g.c,l:''}}if(!cur)return{p:_ob.set(BASE.x,BASE.y+2,BASE.z),l:'Horst'};const st=cur.m.steps[cur.si];if(!st)return null;
+function objective(){if(expedition.phase&&expedition.relay==='open')return {p:relayFlare.position,l:'Talstation'};if(expedition.phase)return expedition.phase==='out'?{p:probeMesh.position,l:'Sondensignal'}:{p:surveyPoint.set(BASE.x,BASE.y+2,BASE.z),l:'Horst'};if(race){const g=gates[ng];return{p:g.c,l:''}}if(!cur)return{p:_ob.set(BASE.x,BASE.y+2,BASE.z),l:'Horst'};const st=cur.m.steps[cur.si];if(!st)return null;
  if(st.k==='scan')return{p:RELAYS[st.r].p,l:'Relais '+RELAYS[st.r].name};
  if(st.k==='land')return{p:_ob.set(BASE.x,BASE.y+2,BASE.z),l:'Horst'};
  if(st.k==='destroy'){const F=FACT[st.f];return{p:F.core&&F.core.alive?F.core.p:_ob.set(F.x,F.y+20,F.z),l:'Fabrik '+F.name}}
@@ -1359,15 +1385,15 @@ function objText(){if(race)return(running?'Tor ':'Start: Tor ')+(ng+1)+'/'+NG+' 
  if(st.k==='scan')return'Scanne Relais '+RELAYS[st.r].name+' im Schwebeflug';if(st.k==='kill')return'Zerstöre Drohnen '+cur.cnt+'/'+st.n;if(st.k==='collect')return'Birg Fracht '+cur.cnt+'/'+st.n;if(st.k==='land')return ship.kind==='jet'?'Landeanflug Horst: unter 300 m, unter 540 km/h':'Lande auf dem Pad am Horst';if(st.k==='destroy')return'Zerstöre Fabrik '+FACT[st.f].name;if(st.k==='mother'){const em=ENEMIES.filter(e=>e.alive&&e.type==='emit').length,ba=ENEMIES.filter(e=>e.alive&&e.type==='bay').length;return em?'Schildemitter zerstören · '+em+' übrig':ba?'Hangars zerstören · '+ba+' übrig':'Zerstöre den Reaktor'}
  const g=ENEMIES.filter(e=>e.alive&&e.type==='gen').length;return g?'Generatoren zerstören · '+g+' übrig':'Zerstöre den Nestkern'}
 let dockT=0;
-function updDock(dt){if(expedition.phase||race||!ship.alive||dockCool>0){dockT=0;return}const d=Math.hypot(ship.p.x-BASE.x,ship.p.z-BASE.z);if(ship.kind==='jet'?d<700&&ship.agl<300&&ship.v.length()<150&&!ship.entry:d<14&&ship.agl<1.8&&ship.v.length()<3.5){dockT+=dt;if(dockT>.8){dockT=0;dock()}}else dockT=0}
-function dock(){if(ship.kind==='jet'){placeAt(BI,false);ship.fuel=JETFUEL}state='hangar';ship.v.set(0,0,0);ship.w.set(0,0,0);ship.hull=1;pc.shield=ST.shMax;pc.msl=ST.mslMax;pc.flares=6;pc.heat=0;pc.over=false;let msg='Repariert und aufmunitioniert.';
+function updDock(dt){if((expedition.phase&&expedition.phase!=='free')||race||!ship.alive||dockCool>0){dockT=0;return}const d=Math.hypot(ship.p.x-BASE.x,ship.p.z-BASE.z);if(ship.kind==='jet'?d<700&&ship.agl<300&&ship.v.length()<150&&!ship.entry:d<14&&ship.agl<1.8&&ship.v.length()<3.5){dockT+=dt;if(dockT>.8){dockT=0;dock()}}else dockT=0}
+function dock(){if(expedition.phase==='free'){returnToDeck();toast('Horst · Ranger geparkt',2200);return}if(ship.kind==='jet'){placeAt(BI,false);ship.fuel=JETFUEL}state='hangar';ship.v.set(0,0,0);ship.w.set(0,0,0);ship.hull=1;pc.shield=ST.shMax;pc.msl=ST.mslMax;pc.flares=6;pc.heat=0;pc.over=false;let msg='Repariert und aufmunitioniert.';
  if(cur){const st=cur.m.steps[cur.si];if(st&&st.k==='land'){const m=cur.m;gainXP(m.xp);save.scrap+=m.scrap;msg='Mission „'+m.t+'“ abgeschlossen: +'+m.xp+' XP, +'+m.scrap+' Schrott.';save.mi++;contract=null;cur=null;sfxLevel(1)}}
  persist();openHangar(msg)}
 
 /* ---------- Spawn ---------- */
 let S_;
 function placeAt(i,air){const j=(i+5)%PN,j0=(i-5+PN)%PN;_t.set(PX[j]-PX[j0],0,PZ[j]-PZ[j0]).normalize();
- ship.p.set(PX[i],0,PZ[i]);ship.p.y=hAt(ship.p.x,ship.p.z)+(air?28:.95);ship.q.setFromEuler(new THREE.Euler(0,Math.atan2(-_t.x,-_t.z),0));
+ ship.p.set(PX[i],0,PZ[i]);ship.p.y=(i===BI?BASE.y+.5:hAt(ship.p.x,ship.p.z))+(air?28:.95);ship.q.setFromEuler(new THREE.Euler(0,Math.atan2(-_t.x,-_t.z),0));
  ship.v.set(0,0,0);ship.w.set(0,0,0);ship.thr=air?HOV:0;ship.hull=1;ship.tau=0;ship.trim=0;ship.hitT=9;ship.gl=1;ship.entry=false;ship.eng=1;ship.skin=0;ship.gs=0;ship.mach=0;ship.unstart=0;ship.fuel=JETFUEL;ship.thrSet=.6;ship.boost=0;ship.alive=true;S_.g.visible=camMode!==1;S_.g.position.copy(ship.p);S_.g.quaternion.copy(ship.q)}
 function respawn(){if(!race){placeAt(BI,false);if(ship.kind==='jet')airStart();pc.shield=ST.shMax;pc.msl=Math.max(pc.msl,2);dockCool=2;toast('Zurück am Horst',1500);return}if(race){const k=(ng-1+NG)%NG;placeAt(running||ng>0?(gates[k].i-25+PN)%PN:(gates[0].i-140+PN)%PN,running||ng>0)}else{pathDist(ship.p.x,ship.p.z);placeAt(pdIdx,true)}}
 
@@ -1477,6 +1503,7 @@ function updAudio(){if(!au)return;const t=AC.currentTime,on=ship.alive&&state===
  st(au.bp.frequency,500+th*2200+b*1500,.1);st(au.fg.gain,th*.08+b*.12,.1);st(au.lp2.frequency,300+sp*16,.2);st(au.wg.gain,Math.min(sp/140,1)*.3,.2);
  st(au.rgn.gain,on?Math.min(.7,ship.flux*4):0,.15);st(au.lp3.frequency,400+Math.min(4000,ship.flux*2500),.2);
  let droneDistance=Infinity;
+ if(on&&expedition.phase&&pacePilot?.visible)droneDistance=pacePilot.position.distanceTo(ship.p);
  if(on&&COMBAT)for(const e of ENEMIES)if(e.alive&&e.T&&(e.type==='scout'||e.type==='heavy'))droneDistance=Math.min(droneDistance,e.p.distanceTo(ship.p));
  const proximity=1-sstep(28,220,droneDistance);
  st(au.droneVol.gain,Number.isFinite(proximity)?proximity*.115:0,.14);
@@ -1936,10 +1963,11 @@ function drawMap(ctx,c,big){const[W,H,d]=fitCanvas(c);ctx.setTransform(d,0,0,d,0
  ctx.font='600 '+(big?13:9)+'px -apple-system,system-ui,sans-serif';ctx.textAlign='center';
  const lab=(t,x,y,col)=>{if(!big)return;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillText(t,x+1,y+1);ctx.fillStyle=col;ctx.fillText(t,x,y)};
  if(expedition.phase){
-  ctx.strokeStyle='rgba(144,225,230,.8)';ctx.lineWidth=1.6*s;ctx.beginPath();
+  if(expedition.phase!=='free'){ctx.strokeStyle='rgba(144,225,230,.8)';ctx.lineWidth=1.6*s;ctx.beginPath();
   for(let i=BI;i<=probeIndex;i+=1){if(i===BI)ctx.moveTo(X(PX[i]),X(PZ[i]));else ctx.lineTo(X(PX[i]),X(PZ[i]))}ctx.stroke();
   lab('Horst',X(BASE.x),X(BASE.z)-8*s,'#fff');
-  lab('Sonde',X(PX[probeIndex]),X(PZ[probeIndex])-8*s,'#ffc386');
+  if(expedition.relay==='open')lab('Talstation',X(relayFlare.position.x),X(relayFlare.position.z)-8*s,'#83edff');
+  lab('Sonde',X(PX[probeIndex]),X(PZ[probeIndex])-8*s,'#ffc386');}else lab('Horst',X(BASE.x),X(BASE.z)-8*s,'#fff');
  }else if(race){gates.forEach((g,k)=>{ctx.fillStyle=k===ng?'#f3a83b':'rgba(243,168,59,.4)';ctx.beginPath();ctx.arc(X(g.c.x),X(g.c.z),(k===ng?3.6:2)*s,0,7);ctx.fill()})}
  else{ctx.fillStyle='#fff';ctx.fillRect(X(BASE.x)-3*s,X(BASE.z)-3*s,6*s,6*s);lab('Horst',X(BASE.x),X(BASE.z)-9*s,'#fff');
   for(const r of RELAYS){const x=X(r.p.x),y=X(r.p.z);ctx.fillStyle=r.active?'#f3a83b':'rgba(238,242,245,.7)';ctx.beginPath();ctx.moveTo(x,y-4*s);ctx.lineTo(x+4*s,y);ctx.lineTo(x,y+4*s);ctx.lineTo(x-4*s,y);ctx.fill();lab('Relais '+r.name,x,y-8*s,ctx.fillStyle)}
@@ -1988,7 +2016,7 @@ function hud(dt){
  $('sh').firstChild.style.width=(pc.shield/ST.shMax*100).toFixed(0)+'%';const hb=$('hl').firstChild;hb.style.width=(ship.hull*100).toFixed(0)+'%';hb.style.background=ship.hull<.35?'#ff5a3a':'';
  const htb=$('ht').firstChild;htb.style.width=(pc.heat*100).toFixed(0)+'%';htb.style.background=pc.over?'#ff3a2a':'';$('ms').textContent='Raketen '+pc.msl+'/'+ST.mslMax+' · Flares '+pc.flares+(save.nukes?' · A '+save.nukes:'');
  $('xp').firstChild.style.width=(save.xp/need(save.lvl)*100).toFixed(1)+'%';$('lv').textContent='Lv '+save.lvl;
- $('mtit').textContent=expedition.phase?'Das verlorene Signal':race?'Zeitfahren':cur?cur.m.t:'Freiflug';$('mobj').textContent=expedition.phase?(expedition.phase==='out'?'Sonde im Canyon bergen':expedition.phase==='landing'?'Landeanflug':'Mit Juna zum Horst'):race?objText():cur?objText():'Lande am Horst für die nächste Mission';$('tm').textContent=race?fmt(running?tt-lapT0+pen:0):'';
+ $('mtit').textContent=expedition.phase==='free'?'Freiflug':expedition.phase?'Das verlorene Signal':race?'Zeitfahren':cur?cur.m.t:'Freiflug';$('mobj').textContent=expedition.phase?surveyHint():race?objText():cur?objText():'Lande am Horst für die nächste Mission';$('tm').textContent=race?fmt(running?tt-lapT0+pen:0):'';
  drawMap(mx,mapC,false)}
 
 /* ---------- State, menu, hangar ---------- */
@@ -1996,7 +2024,7 @@ let state='load';
 const HINTS=['Linker Stick: Steigen bzw. im Jetflug Leistung. Lage und Höhe werden gehalten, Kurven koordiniert.','Echter Schub, Lage stabilisiert. Im Jetflug hältst du die Höhe selbst über die Nase.','Sticks steuern Drehraten, keine Stabilisierung. Rollen und Loopings frei.'];
 const MLAB=['AST','WIN','ACR'];
 function setMode(m){mode=m;store.set('klamm-mode',String(m));document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',+b.dataset.m===m));$('mhint').textContent=HINTS[m];$('bMode').textContent=MLAB[m]}
-function cycleMode(){setMode((mode+1)%3);toast(['Assist','Winkel','Acro'][mode],900)}
+function cycleMode(){if(expedition.phase&&expedition.phase!=='free'){$('guidance').click();return}setMode((mode+1)%3);toast(['Assist','Winkel','Acro'][mode],900)}
 function setAF(v){autoFire=v;store.set('klamm-af',v?'1':'0');const b=$('bAF');b.textContent=v?'An':'Aus';b.classList.toggle('on',v)}
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(+b.dataset.m));
 $('bMode').onclick=cycleMode;$('bCam').onclick=cycleCam;$('bPause').onclick=()=>pause();$('bMap').onclick=()=>openMap();mapC.onclick=()=>openMap();$('bmClose').onclick=()=>closeMap();$('bAF').onclick=()=>setAF(!autoFire);
@@ -2008,7 +2036,33 @@ const expedition = { phase: '', index: BI, offset: 0, lift: 0, speed: 0, altitud
 const probeIndex = BI + 185;
 const surveyHaze = new THREE.Color(0xd0ab91);
 const surveyPoint = new V3(), surveyRotation = new THREE.Quaternion(), surveyEuler = new THREE.Euler(0,0,0,'YXZ');
-let probeMesh;
+let probeMesh,relayFlare,pacePilot;
+const relayIndex=BI+96;
+function relayPosition(out){
+ const x=PX[relayIndex],z=PZ[relayIndex],dx=PX[relayIndex+1]-x,dz=PZ[relayIndex+1]-z,len=Math.hypot(dx,dz);
+ out.set(x-dz/len*17,0,z+dx/len*17);out.y=hAt(out.x,out.z)+30;return out;
+}
+function surveyAssist(on){
+ expedition.assist=on;store.set('klamm-ranger-assist',on?'1':'0');
+ $('guidance').textContent=on?'Flughilfe · an':'Flughilfe · aus';
+ $('guidance').setAttribute('aria-pressed',String(on));
+}
+$('guidance').onclick=()=>{surveyAssist(!expedition.assist);toast(expedition.assist?'Juna stabilisiert deinen Kurs.':'Manuell · W/S oder linker Stick regelt Fahrt. Seitlich steuern zum Ausrichten.',3500)};
+function finishRelay(own){
+ const e=expedition;if(e.relay!=='open')return;
+ e.relay=own?'pilot':'juna';relayFlare.visible=false;$('handoff').hidden=true;
+ radio(own?'Verbindung steht. Die Talstation hört uns wieder!':'Ich übernehme die Talstation. Du hast freie Bahn zur Sonde.',own?[330,440,660]:[440,330]);
+}
+$('handoff').onclick=()=>finishRelay(false);
+function surveyHint(){
+ const e=expedition;
+ if(e.phase==='free')return 'Erkunde die Klamm · Landeplatz am Horst';
+ if(e.phase==='landing')return 'Landeanflug';
+ if(e.phase==='home')return 'Mit Juna zum Horst';
+ if(e.relay==='open')return e.index>=relayIndex-1?(e.offset<12?'Talstation · rechts zur blauen Bake':e.offset>22?'Talstation · links zur blauen Bake':'Talstation · Verbindung '+Math.floor(e.link*100)+' %'):'Talstation voraus · rechts zur blauen Bake';
+ if(!e.assist&&e.index>=probeIndex-1&&Math.abs(e.offset)>7)return e.offset>0?'Sonde · nach links ausrichten':'Sonde · nach rechts ausrichten';
+ return 'Sonde im Canyon bergen';
+}
 function radio(line, notes){
  toast('Juna · '+line,4200);
  notes.forEach((f,i)=>{if(au && !muted)setTimeout(()=>tone('sine',f,f*.99,.16,.045),i*150)});
@@ -2018,7 +2072,18 @@ function startCampaign(){
  document.body.classList.remove('race','fly');document.body.classList.add('survey');
  for(const g of gates)g.m.visible=false;
  setCraft('ranger');placeAt(BI,false);stats();
- Object.assign(expedition,{phase:'deck',index:BI,offset:0,lift:0,speed:0,altitude:0});
+ Object.assign(expedition,{contract:save.rangerAuftrag!==false,phase:'deck',index:BI,offset:0,lift:0,speed:0,altitude:0,cruise:22,heading:0,paceIndex:BI,crest:false,relay:'waiting',link:0});
+ surveyAssist(store.get('klamm-ranger-assist')!=='0');$('handoff').hidden=true;
+ if(!relayFlare){
+  relayFlare=new THREE.Group();const spar=new THREE.Mesh(new THREE.CylinderGeometry(.4,1,6,6),M_(0x365362,.45,.35));
+  const light=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0x78edff,blending:THREE.AdditiveBlending,depthWrite:false}));light.position.y=3;light.scale.setScalar(12);relayFlare.add(spar,light);scene.add(relayFlare);
+ }
+ if(!pacePilot){
+  pacePilot=new THREE.Group();const hull=M_(0xe9b263,.48,.32);
+  const fuselage=new THREE.Mesh(new THREE.ConeGeometry(1,6,6),hull);fuselage.rotation.x=-Math.PI/2;
+  const wing=new THREE.Mesh(new THREE.BoxGeometry(7,.22,1.6),hull);pacePilot.add(fuselage,wing);scene.add(pacePilot);
+ }
+ pacePilot.visible=false;relayPosition(relayFlare.position);relayFlare.visible=true;
  if(!probeMesh){
   probeMesh=new THREE.Mesh(new THREE.OctahedronGeometry(2.2),M_(0xebae63,.45,.45));
   const lamp=new THREE.Mesh(new THREE.TorusGeometry(2.7,.14,8,36),glowB(new THREE.Color(.3,1.8,1.5)));
@@ -2031,21 +2096,61 @@ function startCampaign(){
  probeMesh.position.set(PX[probeIndex],hAt(PX[probeIndex],PZ[probeIndex])+26,PZ[probeIndex]);probeMesh.visible=true;
  $('menu').classList.add('off');state='hangar';startWalk();
 }
+$('contractChoice').onclick=()=>{
+ expedition.contract=!expedition.contract;save.rangerAuftrag=expedition.contract;persist();walkStep(0);
+ toast(expedition.contract?'Auftrag angenommen · Ranger am Startplatz':'Freiflug eingetragen · Ranger am Startplatz',2200);
+};
+function returnToDeck(){
+ document.body.classList.remove('fly','rangerFree');hudEl.classList.remove('on');
+ ship.v.set(0,0,0);ship.w.set(0,0,0);expedition.phase='deck';state='hangar';startWalk();
+ walkPos.set(3,.51,6);walkStep(0);
+}
 function boardSurvey(){
  if(!expedition.phase){stopWalk();return}
  if(state!=='walk'||walkBoard.hidden)return;
  walkHeld.clear();for(const key in K)K[key]=false;
- walkHud.hidden=true;walker.visible=false;expedition.phase='out';
- cp.copy(walkEye);cl.copy(walkFocus);enterFly();radio('Ich bin links von dir. Hinter der Biegung ist der Kontakt abgerissen.',[392,494]);
+ walkHud.hidden=true;walker.visible=false;
+ if(!expedition.contract){
+  expedition.phase='free';document.body.classList.add('rangerFree');dockCool=4;ship.thr=HOV;ship.v.y=4;
+  cp.copy(walkEye);cl.copy(walkFocus);enterFly();toast('Freiflug · W/S oder linker Stick für die Höhe. Am Horst weich aufsetzen.',3600);return;
+ }
+ Object.assign(expedition,{phase:'out',index:BI,offset:0,lift:0,speed:0,altitude:0,cruise:22,heading:0,paceIndex:BI,crest:false,relay:'waiting',link:0});
+ probeMesh.visible=true;relayFlare.visible=true;$('handoff').hidden=true;
+ cp.copy(walkEye);cl.copy(walkFocus);enterFly();radio('Ich bin links. Siehst du Nilos goldenen Gleiter? Wer zuerst am Grat ist, gewinnt.',[392,494]);
 }
 function surveyStep(dt){
  const e=expedition,home=e.phase==='home',landing=e.phase==='landing';
- const targetSpeed=landing?0:(26+inp.thr*18)*(home?.58+.42*sstep(0,14,probeIndex-e.index):1);
+ const steering=clamp(inp.roll+inp.yaw,-1,1);
+ e.heading+=(steering*.70-e.heading)*(1-Math.exp(-dt*6));
+ e.cruise=clamp(e.cruise+inp.thr*dt*18,4,55);
+ const dockingDistance=e.relay==='open'?relayIndex-e.index:!home?probeIndex-e.index:Infinity;
+ const approachLimit=8+47*sstep(0,9,dockingDistance);
+ const targetSpeed=landing?0:Math.min(approachLimit,e.assist?26+inp.thr*18:e.cruise)*(home?.58+.42*sstep(0,14,probeIndex-e.index):1);
  e.speed+=(targetSpeed-e.speed)*(1-Math.exp(-dt*1.6));
  const i=Math.floor(e.index),j=i+1,dx=PX[j]-PX[i],dz=PZ[j]-PZ[i],length=Math.hypot(dx,dz)||1;
  const dir=home||landing?-1:1;
- if(!landing)e.index=clamp(e.index+dir*e.speed*dt/length,BI,probeIndex);
- e.offset=clamp(e.offset+(inp.roll+inp.yaw)*dt*13,-20,20);
+ if(!e.crest){
+  e.paceIndex=Math.min(relayIndex-34,e.paceIndex+28*dt/(Math.hypot(PX[Math.floor(e.paceIndex)+1]-PX[Math.floor(e.paceIndex)],PZ[Math.floor(e.paceIndex)+1]-PZ[Math.floor(e.paceIndex)])||1));
+  const r=Math.floor(e.paceIndex),u=e.paceIndex-r,rx=PX[r+1]-PX[r],rz=PZ[r+1]-PZ[r],len=Math.hypot(rx,rz)||1;
+  const x=PX[r]+rx*u+rz/len*22,z=PZ[r]+rz*u-rx/len*22;
+  pacePilot.visible=true;pacePilot.position.set(x,hAt(x,z)+38,z);pacePilot.rotation.y=Math.atan2(-rx,-rz);
+  if(e.index>=relayIndex-45){
+   e.crest=true;radio(e.index>=e.paceIndex?'Du warst zuerst am Grat. Nilo schuldet dir einen Kaffee.':'Nilo hat den Grat zuerst erreicht. Gleich kommt die Wetterkante.',[392,523]);
+  }
+ }else if(pacePilot.visible){pacePilot.position.y+=dt*12;pacePilot.translateZ(-dt*40);if(e.relay==='open'||home)pacePilot.visible=false}
+ if(!home&&!landing&&e.relay==='waiting'&&e.index>=relayIndex-35){
+  e.relay='open';$('handoff').hidden=false;radio('Die Talstation ist stumm. Rechts an der blauen Bake kannst du ihr Signal überbrücken. Oder ich fliege hin.',[330,294]);
+ }
+ const ceiling=e.relay==='open'?relayIndex:probeIndex;
+ if(!landing)e.index=clamp(e.index+dir*Math.cos(e.heading)*e.speed*dt/length,BI,ceiling);
+ const gust=Math.sin(e.index*.12)*sstep(BI+35,BI+60,e.index)*(1-sstep(relayIndex-18,relayIndex,e.index));
+ const guide=e.relay==='open'?17:0;
+ const correction=e.assist?(guide-e.offset)*.65*(1-Math.abs(steering)):0;
+ e.offset=clamp(e.offset+(Math.sin(e.heading)*Math.max(18,e.speed)+gust*(e.assist?.6:3)+correction)*dt,-45,45);
+ if(e.relay==='open'&&e.index>=relayIndex-1&&Math.abs(e.offset-17)<5){
+  e.link=Math.min(1,e.link+dt*.65);
+  if(e.link>=1)finishRelay(true);
+ }
  e.lift=clamp(e.lift+inp.pitch*dt*14,-12,28);
  const blend=1-Math.exp(-dt*2);
  if(landing){e.offset*=Math.exp(-dt*1.8);e.altitude*=Math.exp(-dt*.9)}
@@ -2053,20 +2158,22 @@ function surveyStep(dt){
  const k=Math.floor(e.index),f=e.index-k;
  ship.prev.copy(ship.p);
  ship.p.set(lerp(PX[k],PX[k+1],f)-dir*dz/length*e.offset,0,lerp(PZ[k],PZ[k+1],f)+dir*dx/length*e.offset);
- ship.agl=.95+e.altitude;ship.p.y=hAt(ship.p.x,ship.p.z)+ship.agl;
+ ship.agl=.95+e.altitude;const terrain=hAt(ship.p.x,ship.p.z);
+ const approach=1-sstep(BI+4,BI+80,e.index);
+ ship.p.y=terrain+ship.agl+approach*(BASE.y+.5-18);
  ship.v.copy(ship.p).sub(ship.prev).multiplyScalar(1/dt);
- ship.q.slerp(surveyRotation.setFromEuler(surveyEuler.set(.035*inp.pitch,Math.atan2(-dir*dx,-dir*dz),-.32*(inp.roll+inp.yaw),'YXZ')),blend);
- ship.thr=HOV;ship.gl=1;probeMesh.rotation.y+=dt;
- if(!home&&!landing&&e.index>=probeIndex){
+ ship.q.slerp(surveyRotation.setFromEuler(surveyEuler.set(.035*inp.pitch,Math.atan2(-dir*dx,-dir*dz)-e.heading,-.46*(inp.roll+inp.yaw),'YXZ')),blend);
+ ship.thr=HOV*(.73+.56*e.speed/55);ship.gl=1;probeMesh.rotation.y+=dt;
+ if(!home&&!landing&&e.index>=probeIndex&&Math.abs(e.offset)<=7){
   e.phase='home';e.offset*=-1;probeMesh.visible=false;
   radio('Da ist sie! Daten an Bord. Ich begleite dich heim.',[392,494,587]);
  }else if(home&&e.index<=BI){e.phase='landing';radio('Horst in Sicht. Ich halte die Plattform frei.',[494,392])}
  else if(landing&&e.altitude<.15){
-  e.phase='';save.sondeGeborgen=true;persist();document.body.classList.remove('survey','fly');hudEl.classList.remove('on');
-  placeAt(BI,false);state='hangar';startWalk();toast('Sonde geborgen · Landung am Horst',6000);tone('sine',392,784,.6,.05);
+  save.sondeGeborgen=true;save.talstation=e.relay;save.rangerAuftrag=false;e.contract=false;persist();
+  placeAt(BI,false);returnToDeck();toast('Sonde geborgen · Landung am Horst',6000);tone('sine',392,784,.6,.05);
  }
 }
-function startRace(){expedition.phase='';if(probeMesh)probeMesh.visible=false;document.body.classList.remove('survey');initAudio();resumeAC();setCraft(raceCraft.value==='ranger'?'ranger':save.craft==='jet'?'jet':'vtol');race=true;COMBAT=false;document.body.classList.add('race');clearEnemies();cur=null;ng=0;running=false;pen=0;stats();for(const g of gates)g.m.visible=true;placeAt((gates[0].i-140+PN)%PN,false);if(ship.kind==='jet'){ship.p.y+=60;ship.v.copy(_t.set(0,0,-1).applyQuaternion(ship.q)).multiplyScalar(160);ship.thrSet=.7}cp.copy(ship.p).add(_t.set(0,6,16));enterFly();toast('Durch das leuchtende Tor starten',1800)}
+function startRace(){expedition.phase='';if(probeMesh)probeMesh.visible=false;if(relayFlare)relayFlare.visible=false;if(pacePilot)pacePilot.visible=false;document.body.classList.remove('survey','rangerFree');initAudio();resumeAC();setCraft(raceCraft.value==='ranger'?'ranger':save.craft==='jet'?'jet':'vtol');race=true;COMBAT=false;document.body.classList.add('race');clearEnemies();cur=null;ng=0;running=false;pen=0;stats();for(const g of gates)g.m.visible=true;placeAt((gates[0].i-140+PN)%PN,false);if(ship.kind==='jet'){ship.p.y+=60;ship.v.copy(_t.set(0,0,-1).applyQuaternion(ship.q)).multiplyScalar(160);ship.thrSet=.7}cp.copy(ship.p).add(_t.set(0,6,16));enterFly();toast('Durch das leuchtende Tor starten',1800)}
 let pState='fly';function pause(){if(state!=='fly'&&state!=='rocket')return;pState=state;state='pause';persist();if(AC)AC.suspend();showMenu(true)}
 function resume(){if(state!=='pause')return;resumeAC();if(pState==='rocket'&&RK){state='rocket';$('menu').classList.add('off');$('rhud').classList.add('on');document.body.classList.add('fly','rocket')}else enterFly()}
 function openMap(){if(state!=='fly')return;state='map';$('bigmap').classList.remove('off');requestAnimationFrame(()=>drawMap(bmx,bmC,true))}
