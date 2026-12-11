@@ -60,12 +60,17 @@ export function createMoonCourier(scene, home) {
   let design, shotTime=0, cameraReady=false;
   const base = new THREE.Vector3();
   function next(stage){phase=stage;t=0;contact=0;shotTime=0}
-  function begin(build, craft){
+  function prepare(build, craft){
     design=build;craft.add(modules);cameraReady=false;
     launchStage.scale.setScalar(build.start==='burst'?1.16:.92);
     drive.scale.setScalar(build.drive==='sail'?1.24:.88);
     landingGear.scale.x=build.gear==='wide'?1.35:1;
-    root.visible=true;crossed=false;offset=0;height=34;next('ascent')}
+    launchStage.visible=true;landingGear.visible=false;exhaust.visible=false;
+  }
+  function begin(build, craft){
+    prepare(build, craft);
+    root.visible=true;crossed=false;offset=0;height=34;next('ascent');
+  }
   function end(){root.visible=false;modules.removeFromParent();next('')}
   function depart(){if(phase==='landed')next('return')}
   function hint(){
@@ -92,7 +97,9 @@ export function createMoonCourier(scene, home) {
     if(phase!=='landed')offset=THREE.MathUtils.clamp(offset+side*dt*(design.drive==='sail'?13:16),-26,26);
     const advance=(seconds)=>{t=Math.min(1,t+dt*(.22+thrust)/seconds);return t*t*(3-2*t)};
     if(phase==='ascent'){
-      base.lerpVectors(start,orbit,advance(design.start==='burst'?6:8));if(t===1)next('orbit');
+      if(t>0||thrust>.12)exhaust.visible=true;
+      if(t===0&&thrust<=.12)base.copy(start);
+      else base.lerpVectors(start,orbit,advance(design.start==='burst'?6:8));if(t===1)next('orbit');
     }else if(phase==='orbit'){
       base.copy(orbit);contact=Math.abs(offset-12)<3?contact+dt:0;if(contact>.7)next('transfer');
     }else if(phase==='transfer'){
@@ -114,7 +121,7 @@ export function createMoonCourier(scene, home) {
     }
     ship.prev.copy(ship.p);ship.p.copy(base);ship.p.x+=offset;
     ship.v.copy(ship.p).sub(ship.prev).multiplyScalar(1/dt);
-    ship.q.setFromEuler(attitude.set(0,phase==='return'?Math.PI:0,-.22*side));
+    ship.q.setFromEuler(attitude.set(0,phase==='return'?Math.PI:0,-.13*side));
     ship.agl=phase==='landed'||phase==='descent'?height:Math.max(0,base.y-home.y);
     ship.thr=phase==='landed'?0:.38+.52*thrust;ship.gl=1;
     return false;
@@ -127,10 +134,10 @@ export function createMoonCourier(scene, home) {
     eye.set(reveal,phase==='descent'||phase==='landed'?10:6,back*20).add(ship.p);
     look.set(0,0,-back*7).add(ship.p);if(!cameraReady){cam.position.copy(eye);cameraReady=true}
     else if(cam.position.distanceToSquared(eye)>3600)cam.position.copy(eye);
-    else cam.position.lerp(eye,1-Math.exp(-dt*12));
+    else cam.position.lerp(eye,1-Math.exp(-dt*22));
     cam.up.set(0,1,0);cam.lookAt(look);
   }
-  return {begin,end,depart,tick,camera,hint,get phase(){return phase},get objective(){
+  return {prepare,begin,end,depart,tick,camera,hint,get phase(){return phase},get objective(){
     if(phase==='ascent'||phase==='orbit')return {p:station.position,l:'Funkring'};
     if(phase==='transfer'&&!crossed)return {p:crossing.position,l:'Transferbogen'};
     if(phase==='return')return {p:start,l:'Horst'};

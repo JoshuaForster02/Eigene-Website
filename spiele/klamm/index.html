@@ -435,7 +435,7 @@ body:has(#space:not(.off),#warpHud:not(.off)) #bigmap{visibility:hidden;pointer-
 <style>#radar{position:absolute;left:calc(12px + var(--sl));bottom:calc(12px + var(--sb));width:150px;height:150px;border-radius:50%;display:none;border:1px solid rgba(120,255,170,.3)}@media(max-width:720px){#radar{width:112px;height:112px}}</style>
 
 <script type="module">
-import {createMoonCourier} from "./mondkurier.js?v=werkstatt";
+import {createMoonCourier} from "./mondkurier.js?v=startdeck";
 {
 const $=id=>document.getElementById(id);
 const setLoad=(t,p)=>{$('lt').textContent=t;$('lp').style.width=(p*100).toFixed(0)+'%'};
@@ -1206,23 +1206,26 @@ function startWalk(){
 }
 function stopWalk(){
  if(state!=='walk'||atWind)return;
- walkHeld.clear();for(const key in K)K[key]=false;expedition.phase='';document.body.classList.remove('survey','rangerFree');if(probeMesh)probeMesh.visible=false;if(relayFlare)relayFlare.visible=false;if(pacePilot)pacePilot.visible=false;
+ walkHeld.clear();for(const key in K)K[key]=false;courier?.end();expedition.moon=false;expedition.phase='';document.body.classList.remove('survey','rangerFree');if(probeMesh)probeMesh.visible=false;if(relayFlare)relayFlare.visible=false;if(pacePilot)pacePilot.visible=false;
  walker.visible=false;S_.g.visible=camMode!==1;walkHud.hidden=true;openHangar('Zurück im Hangar.');
 }
 function walkStep(dt){
  const held=key=>[...walkHeld.values()].includes(key);
  const dx=Number(!!(K.KeyD||K.ArrowRight||held('right')))-Number(!!(K.KeyA||K.ArrowLeft||held('left')));
  const dz=Number(!!(K.KeyW||K.ArrowUp||held('up')))-Number(!!(K.KeyS||K.ArrowDown||held('down')));
- const stride=dt*6.2/(Math.hypot(dx,dz)||1);
- walkPos.x=clamp(walkPos.x-dx*stride,-6.5,6.5);walkPos.z=clamp(walkPos.z+dz*stride,4,45);
- walker.position.copy(walkPos);if(dx||dz)walker.rotation.y=Math.atan2(-dx,dz);
+ const stride=(panorama?0:dt)*6.2/(Math.hypot(dx,dz)||1);
+ walkPos.x=clamp(walkPos.x+dx*stride,-6.5,6.5);walkPos.z=clamp(walkPos.z-dz*stride,4,45);
+ walker.position.copy(walkPos);if(dx||dz)walker.rotation.y=Math.atan2(dx,-dz);
  const terminal=$('contractChoice');terminal.hidden=expedition.phase!=='deck'||walkPos.z<16||walkPos.z>29;
  if(atWind)terminal.hidden=true;
  $('walkBack').hidden=atWind;
  const panel=walkPos.z>=17&&walkPos.z<=27,mast=walkPos.z>=34,job=save.windprofil;
  $('windRead').hidden=!atWind||!((panel&&job!=='mast'&&job!=='fertig')||(mast&&job==='mast'));
  $('windRead').textContent=job==='pult'?'Windprofil übertragen':job==='mast'?'Wind am Mast messen':'Windprofil aufnehmen';
- walkHud.querySelector('small').textContent=atWind?(job==='mast'?'Zum Messmast am Stegende ↑':job==='pult'?'Zurück zum Messpult ↓':job==='fertig'?'Windprofil archiviert · Ranger am Pad ↓':'Messpult am Steg ↑ · Ranger am Pad ↓'):'Zum Ranger auf der Plattform ↓ · E zum Einsteigen';
+ walkHud.querySelector('small').textContent=atWind
+  ?(job==='mast'?'S / ↓ zum Messmast':job==='pult'?'W / ↑ zurück zum Messpult':job==='fertig'?'Windprofil archiviert · W / ↑ zum Ranger':'S / ↓ zum Messpult · W / ↑ zum Ranger')
+  :expedition.moon?(walkPos.z<=13?'E oder „Mondflug: Einsteigen“ · Schub erst an Bord':'Mondflug bereit · W / ↑ zum Startplatz')
+  :'W / ↑ zum Ranger · S / ↓ zur Leitstelle';
  $('moonChoice').hidden=terminal.hidden;
  $('moonWorkshop').hidden=terminal.hidden;
  $('moonWorkshop').textContent=save.moonBuild?'Raketenwerkstatt · montiert':'Raketenwerkstatt';
@@ -1230,14 +1233,10 @@ function walkStep(dt){
  terminal.textContent=expedition.contract?'Sondenauftrag ablegen · frei fliegen':'Sondenauftrag annehmen';
  const label=atWind?(mast?'Windwarte · Messmast':panel?'Windwarte · Messpult':'Windwarte · Landesteg'):walkPos.z>29?'Horst · Ranger-Hangar':walkPos.z>13?'Horst · Einsatzleitstelle':'Horst · Landeplattform';
  if(walkPlace.textContent!==label)walkPlace.textContent=label;
- const atPad=walkPos.z<=13;walkBoard.hidden=!atPad;walkView.hidden=walkPos.z<=29;
+ const atPad=walkPos.z<=13;walkBoard.hidden=!atPad;walkBoard.textContent=expedition.moon?'Mondflug: Einsteigen':'Einsteigen';walkView.hidden=walkPos.z<=29;
  if(walkView.hidden&&panorama){panorama=false;walkView.textContent='Panorama';walkView.setAttribute('aria-pressed','false')}
- walkEye.copy(walkPos).add(walkFocus.set(panorama?-1.5:0,panorama?1.65:2.6,panorama?.3:-4.8));walkWorld.localToWorld(walkEye);
- walkFocus.set(walkPos.x+(panorama?-30:0),walkPos.y+(panorama?2.3:1.25),walkPos.z+(panorama?6:0));walkWorld.localToWorld(walkFocus);
- if(atPad){
-  walkEye.set(walkPos.x+9,walkPos.y+4,walkPos.z+6);walkWorld.localToWorld(walkEye);
-  walkFocus.lerp(S_.g.position,.58);walkFocus.y+=.65;
- }
+ walkEye.copy(walkPos).add(walkFocus.set(panorama?-1.5:0,panorama?1.65:2.6,panorama?.3:7.6));walkWorld.localToWorld(walkEye);
+ walkFocus.set(walkPos.x+(panorama?-30:0),walkPos.y+(panorama?2.3:1.25),walkPos.z+(panorama?6:-1.4));walkWorld.localToWorld(walkFocus);
  if(!walkCamReady||dt===0){cam.position.copy(walkEye);walkCamReady=true}else cam.position.lerp(walkEye,1-Math.exp(-11*dt));
  cam.up.set(0,1,0);cam.lookAt(walkFocus);
 }
@@ -2172,7 +2171,7 @@ $('moonWorkshop').onclick=()=>{
 };
 $('buildInstall').onclick=()=>{
  if(!buildFields.every(field=>field.value))return;
- save.moonBuild=readBuild();persist();walkStep(0);toast('Flugmodule am Ranger montiert',2600);
+ save.moonBuild=readBuild();persist();prepareMoonRanger();walkStep(0);toast('Mondflug bereit · W / ↑ zum Startplatz',4000);
 };
 function showMoonStage(stage){
  const titles={ascent:'HORST · ABHEBEN',orbit:'IM ERDSCHATTEN',transfer:'TRANSFER ZUM MOND',descent:'MONDFELD · ANFLUG',landed:'MONDLANDUNG',return:'HEIMWÄRTS'};
@@ -2180,7 +2179,12 @@ function showMoonStage(stage){
  clearTimeout(moonBannerTimer);moonBannerTimer=setTimeout(()=>banner.classList.remove('on'),2900);
  if(titles[stage]){tone('sine',stage==='landed'?330:165,stage==='landed'?660:247,.8,.10)}
 }
-$('moonChoice').onclick=()=>{expedition.moon=!expedition.moon;walkStep(0);toast(expedition.moon?'Forschungsflug angenommen · zum Ranger':'Forschungsflug abgelegt',2200)};
+function prepareMoonRanger(){
+ expedition.moon=true;
+ courier??=createMoonCourier(scene,BASE);
+ courier.prepare(save.moonBuild,RANGER.g);
+}
+$('moonChoice').onclick=()=>{if(expedition.moon){expedition.moon=false;courier?.end()}else if(save.moonBuild){prepareMoonRanger()}else{$('moonWorkshop').click();return}walkStep(0);toast(expedition.moon?'Forschungsflug angenommen · zum Ranger':'Forschungsflug abgelegt',2200)};
 $('moonReturn').onclick=()=>courier?.depart();
 function startCampaign(){selectDeck(false);routeWind=true;guiding=false;courier?.end();document.body.classList.remove('moonFlight');expedition.moon=false;
  initAudio();resumeAC();clearEnemies();cur=null;race=false;COMBAT=false;
@@ -2212,7 +2216,7 @@ function startCampaign(){selectDeck(false);routeWind=true;guiding=false;courier?
  $('menu').classList.add('off');state='hangar';startWalk();
 }
 $('contractChoice').onclick=()=>{
- expedition.moon=false;expedition.contract=!expedition.contract;save.rangerAuftrag=expedition.contract;persist();walkStep(0);
+ expedition.moon=false;courier?.end();expedition.contract=!expedition.contract;save.rangerAuftrag=expedition.contract;persist();walkStep(0);
  toast(expedition.contract?'Auftrag angenommen · Ranger am Startplatz':'Freiflug eingetragen · Ranger am Startplatz',2200);
 };
 function returnToDeck(){
