@@ -126,7 +126,7 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
     <div class="acts hangar-actions"><button id="hMenu">Menü</button><button id="hWalk" type="button">Aussteigen</button><button id="hGo" class="pri">Abheben</button></div>
   </div>
 </div>
-<section id="walkHud" hidden aria-label="Zu Fuß am Horst"><div class="glass"><strong id="walkPlace">Horst · Landeplattform</strong><small>Zum Ranger auf der Plattform ↓ · E zum Einsteigen</small><button id="moonChoice" hidden type="button">Mondkurier annehmen</button> <button id="contractChoice" type="button" hidden></button> <button id="walkView" aria-pressed="false" hidden type="button">Panorama</button> <button id="walkBoard" hidden type="button">Einsteigen</button> <button id="walkBack" type="button">Zum Hangar</button></div><div class="walkPad" role="group" aria-label="Zu Fuß steuern"><button data-walk="up" aria-label="Vorwärts">↑</button><button data-walk="left" aria-label="Links">←</button><button data-walk="down" aria-label="Rückwärts">↓</button><button data-walk="right" aria-label="Rechts">→</button></div></section>
+<section id="walkHud" hidden aria-label="Zu Fuß am Horst"><div class="glass"><strong id="walkPlace">Horst · Landeplattform</strong><small>Zum Ranger auf der Plattform ↓ · E zum Einsteigen</small><button id="windRead" hidden type="button"></button> <button id="moonChoice" hidden type="button">Mondkurier annehmen</button> <button id="contractChoice" type="button" hidden></button> <button id="walkView" aria-pressed="false" hidden type="button">Panorama</button> <button id="walkBoard" hidden type="button">Einsteigen</button> <button id="walkBack" type="button">Zum Hangar</button></div><div class="walkPad" role="group" aria-label="Zu Fuß steuern"><button data-walk="up" aria-label="Vorwärts">↑</button><button data-walk="left" aria-label="Links">←</button><button data-walk="down" aria-label="Rückwärts">↓</button><button data-walk="right" aria-label="Rechts">→</button></div></section>
 <div id="bigmap" class="ov off"><div class="mapwrap glass"><canvas id="bm"></canvas><button class="tog" id="bmZoom" style="position:absolute;left:18px;top:18px">Region</button><button class="ib" id="bmClose" aria-label="Karte schließen">✕</button></div></div>
 
 <style>
@@ -180,7 +180,7 @@ summary::after{content:" +";color:var(--m)}details[open] summary::after{content:
 </style>
 <div id="hud">
   <div id="xp"><i></i></div>
-  <div class="tl glass"><div class="mt"><b id="lv">Lv 1</b> · <span id="mtit"></span></div><div id="mobj"></div><div id="surveyControls"><button id="moonReturn" hidden type="button">Mit Messkapsel heimkehren</button><button id="guidance" type="button"></button><button id="handoff" type="button" hidden>Juna übernimmt</button></div><div id="tm" class="num"></div></div>
+  <div class="tl glass"><div class="mt"><b id="lv">Lv 1</b> · <span id="mtit"></span></div><div id="mobj"></div><button id="windNav" type="button" hidden></button><div id="surveyControls"><button id="moonReturn" hidden type="button">Mit Messkapsel heimkehren</button><button id="guidance" type="button"></button><button id="handoff" type="button" hidden>Juna übernimmt</button></div><div id="tm" class="num"></div></div>
   <div class="tc glass">
     <div class="k"><b id="spd" class="num">0</b><span>km/h</span></div>
     <div class="k"><b id="alt" class="num">0</b><span id="altL">m Grund</span></div>
@@ -244,6 +244,8 @@ body.touch.fly #touch{display:block}
 #flrB{top:calc(max(32%,188px) + 62px);right:calc(92px + var(--sr));width:54px;height:54px;font-size:11px}
 #nukeB{top:max(32%,188px);right:calc(92px + var(--sr));width:54px;height:54px;font-size:11px;border-color:#ff5a3a;color:#ff7a5a}
 #fire{top:calc(max(32%,188px) + 140px);width:70px;height:70px;right:calc(13px + var(--sr))}
+#windNav{min-height:44px;background:#143337;color:white;border:1px solid #72bdb6;border-radius:8px;padding:5px 9px;pointer-events:auto}
+@media(max-width:640px){body.rangerFree #hud .tl{max-width:calc(100vw - 160px)}body.rangerFree #hud .tc{top:auto;bottom:calc(6px + var(--sb))}}
 #surveyControls{display:none}body.survey.fly #surveyControls{display:flex;gap:4px;pointer-events:auto;flex-wrap:wrap}#surveyControls button{min-height:44px;background:#16252b;color:#e6f4f3;border:1px solid #58747a;border-radius:8px;padding:3px 7px;font-size:12px}#surveyControls button[hidden]{display:none}@media(max-width:640px){body.moonFlight #hud .tl{max-width:calc(100vw - 138px)}body.moonFlight #hud .tc{top:auto;bottom:calc(8px + var(--sb));padding:3px 7px}body.moonFlight #hud .bars{display:none}}
 body.moonFlight :is(#guidance,#bMap,#map,#handoff,#flrB,#boost,#bCam,.flight-keys){display:none!important}body.survey:not(.rangerFree) #bMode,body.rangerFree #surveyControls{display:none}
 body.survey :is(#fire,#msl,#nukeB,#stat,#cross){display:none!important}
@@ -495,7 +497,9 @@ const ECHO={x:Math.cos(.95)*6200,z:Math.sin(.95)*6200,y:0,R:800,SEGS:128,ready:f
 function hFar(x,z){const fx=clamp((x+FR)/FC,0,FSEG-.001),fz=clamp((z+FR)/FC,0,FSEG-.001),ix=fx|0,iz=fz|0,tx=fx-ix,tz=fz-iz,i=iz*FHN+ix;return(FHT[i]*(1-tx)+FHT[i+1]*tx)*(1-tz)+(FHT[i+FHN]*(1-tx)+FHT[i+FHN+1]*tx)*tz}
 function hEcho(x,z){const c=ECHO.R*2/ECHO.SEGS,fx=clamp((x-ECHO.x+ECHO.R)/c,0,ECHO.SEGS-.001),fz=clamp((z-ECHO.z+ECHO.R)/c,0,ECHO.SEGS-.001),ix=fx|0,iz=fz|0,tx=fx-ix,tz=fz-iz,i=iz*129+ix;return(EHT[i]*(1-tx)+EHT[i+1]*tx)*(1-tz)+(EHT[i+129]*(1-tx)+EHT[i+130]*tx)*tz}
 function hAt(x,z){if((Math.abs(x)<H0&&Math.abs(z)<H0)||!farReady)return hDetail(x,z);if(ECHO.ready&&Math.abs(x-ECHO.x)<ECHO.R&&Math.abs(z-ECHO.z)<ECHO.R)return hEcho(x,z);return hFar(x,z)}
+let windDeck=null, homeWalk=null, atWind=false, routeWind=true, guiding=false;
 function flightFloor(pos){
+ if(windDeck && pos.y>=windDeck.position.y-1.5 && Math.hypot(pos.x-windDeck.position.x,pos.z-windDeck.position.z)<13)return windDeck.position.y;
  const ground=hAt(pos.x,pos.z);
  return pos.y>=BASE.y-1.6&&Math.hypot(pos.x-BASE.x,pos.z-BASE.z)<16?Math.max(ground,BASE.y+.5):ground;
 }
@@ -784,6 +788,7 @@ let tt=0,inp={thr:0,yaw:0,pitch:0,roll:0,boost:false};
 function hit(imp,at){if(imp<=4||!ship.alive)return;ship.hull-=(imp-4)/30*100/ST.hullMax;ship.hitT=0;shake=Math.min(1,shake+imp/28);sparks(at||ship.p,imp);thud(imp);if(ship.hull<=0){ship.hull=0;crash()}}
 function step(dt){
  if(state!=='fly')return;
+ if(expedition.phase==='free'&&guiding){windGuideStep(dt);return}
  if(expedition.phase&&expedition.phase!=='free'){surveyStep(dt);return}
  const s=ship;
  if(!s.alive){s.dead-=dt;if(s.dead<=0)respawn();return}
@@ -1125,6 +1130,59 @@ function buildWalkDeck(g){
  for(const x of [-.17,.17]){const l=new THREE.Mesh(new THREE.BoxGeometry(.23,.52,.33),trim);l.position.set(x,.31,0);walker.add(l)}
  walker.visible=false;g.add(walker);
 }
+function buildWindStation(){
+ const i=BI+107,deck=new THREE.Group();
+ deck.position.set(PX[i],hAt(PX[i],PZ[i])+24,PZ[i]);scene.add(deck);
+ const metal=M_(0x28414a,.52,.25),light=glowB(new THREE.Color(.22,1.8,1.45)),stone=M_(0xb9b3a1,.82,.1);
+ function part(geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);deck.add(m);return m}
+ part(new THREE.CylinderGeometry(13,12,1,16),metal,0,-.5,0);
+ const rim=part(new THREE.TorusGeometry(10,.16,6,36),light,0,.06,0);rim.rotation.x=Math.PI/2;
+ part(new THREE.BoxGeometry(15,1,44),stone,0,-.48,23);
+ part(new THREE.BoxGeometry(4,38,5),metal,0,-19,6);
+ part(new THREE.BoxGeometry(4,42,4),metal,0,-21,34);
+ part(new THREE.BoxGeometry(3,1.6,2),metal,3,.8,22);
+ part(new THREE.BoxGeometry(2.4,.75,.18),light,3,1.8,21);
+ part(new THREE.CylinderGeometry(.22,.45,9,8),metal,-3,4.5,40);
+ const vane=part(new THREE.ConeGeometry(1.3,4,5),light,-3,8.8,40);vane.rotation.z=1.2;
+ windDeck=deck;
+}
+function selectDeck(remote){
+ atWind=remote;walkWorld=remote?windDeck:homeWalk;walkWorld.add(walker);
+}
+function toggleWindGuide(){
+ if(state!=='fly'||expedition.phase!=='free')return;
+ guiding=!guiding;if(!guiding){ship.v.clampLength(0,25);ship.thr=HOV;dockCool=1}
+}
+$('windNav').onclick=toggleWindGuide;
+const routePoint=new V3(),routeHeading=new THREE.Quaternion(),routeEuler=new THREE.Euler();
+function windGuideStep(dt){
+ const dest=routeWind?windDeck.position:homeWalk.position;
+ const dx=dest.x-ship.p.x,dz=dest.z-ship.p.z,d=Math.hypot(dx,dz);
+ const fraction=Math.min(1,dt*Math.min(48,Math.max(2,d*.75))/(d||1));
+ ship.prev.copy(ship.p);ship.p.x+=dx*fraction;ship.p.z+=dz*fraction;
+ const cruise=Math.max(dest.y+26,hAt(ship.p.x,ship.p.z)+32);
+ const y=lerp(dest.y+(routeWind?.95:1.45),cruise,sstep(1,45,d));
+ ship.p.y+=clamp(y-ship.p.y,-26*dt,32*dt);
+ ship.v.copy(ship.p).sub(ship.prev).multiplyScalar(1/dt);
+ ship.agl=ship.p.y-flightFloor(ship.p);ship.thr=HOV;
+ if(d>1)ship.q.slerp(routeHeading.setFromEuler(routeEuler.set(0,Math.atan2(-dx,-dz),0)),1-Math.exp(-dt*3));
+ if(d<.6&&Math.abs(y-ship.p.y)<.15)landFree(routeWind);
+}
+function landFree(remote){
+ guiding=false;routeWind=!remote;selectDeck(remote);
+ ship.v.set(0,0,0);ship.w.set(0,0,0);S_.g.position.copy(ship.p);
+ returnToDeck();toast(remote?'Windwarte · Messpult am Steg':'Horst · Ranger geparkt',2400);
+}
+$('windRead').onclick=()=>{
+ if(!atWind||state!=='walk'||$('windRead').hidden)return;
+ const job=save.windprofil;
+ if(job==='mast'&&walkPos.z>=34){save.windprofil='pult';tone('sine',392,588,.3,.05)}
+ else if(walkPos.z>=17&&walkPos.z<=27){
+  if(job==='pult'){save.windprofil='fertig';radio('Windprofil angekommen. Die nächste Crew bekommt deine Messung.',[392,494,588])}
+  else if(job!=='fertig')save.windprofil='mast';
+ }
+ persist();walkStep(0);
+};
 function startWalk(){
  if(state!=='hangar'||!walker)return;
  for(const key in K)K[key]=false;
@@ -1132,7 +1190,7 @@ function startWalk(){
  $('hangar').classList.add('off');walkHud.hidden=false;state='walk';walkStep(0);
 }
 function stopWalk(){
- if(state!=='walk')return;
+ if(state!=='walk'||atWind)return;
  walkHeld.clear();for(const key in K)K[key]=false;expedition.phase='';document.body.classList.remove('survey','rangerFree');if(probeMesh)probeMesh.visible=false;if(relayFlare)relayFlare.visible=false;if(pacePilot)pacePilot.visible=false;
  walker.visible=false;S_.g.visible=camMode!==1;walkHud.hidden=true;openHangar('Zurück im Hangar.');
 }
@@ -1144,10 +1202,16 @@ function walkStep(dt){
  walkPos.x=clamp(walkPos.x-dx*stride,-6.5,6.5);walkPos.z=clamp(walkPos.z+dz*stride,4,45);
  walker.position.copy(walkPos);if(dx||dz)walker.rotation.y=Math.atan2(-dx,dz);
  const terminal=$('contractChoice');terminal.hidden=expedition.phase!=='deck'||walkPos.z<16||walkPos.z>29;
+ if(atWind)terminal.hidden=true;
+ $('walkBack').hidden=atWind;
+ const panel=walkPos.z>=17&&walkPos.z<=27,mast=walkPos.z>=34,job=save.windprofil;
+ $('windRead').hidden=!atWind||!((panel&&job!=='mast'&&job!=='fertig')||(mast&&job==='mast'));
+ $('windRead').textContent=job==='pult'?'Windprofil übertragen':job==='mast'?'Wind am Mast messen':'Windprofil aufnehmen';
+ walkHud.querySelector('small').textContent=atWind?(job==='mast'?'Zum Messmast am Stegende ↑':job==='pult'?'Zurück zum Messpult ↓':job==='fertig'?'Windprofil archiviert · Ranger am Pad ↓':'Messpult am Steg ↑ · Ranger am Pad ↓'):'Zum Ranger auf der Plattform ↓ · E zum Einsteigen';
  $('moonChoice').hidden=terminal.hidden;
  $('moonChoice').textContent=expedition.moon?'Mondkurier ablegen':'Mondkurier annehmen';
  terminal.textContent=expedition.contract?'Sondenauftrag ablegen · frei fliegen':'Sondenauftrag annehmen';
- const label=walkPos.z>29?'Horst · Ranger-Hangar':walkPos.z>13?'Horst · Einsatzleitstelle':'Horst · Landeplattform';
+ const label=atWind?(mast?'Windwarte · Messmast':panel?'Windwarte · Messpult':'Windwarte · Landesteg'):walkPos.z>29?'Horst · Ranger-Hangar':walkPos.z>13?'Horst · Einsatzleitstelle':'Horst · Landeplattform';
  if(walkPlace.textContent!==label)walkPlace.textContent=label;
  const atPad=walkPos.z<=13;walkBoard.hidden=!atPad;walkView.hidden=walkPos.z<=29;
  if(walkView.hidden&&panorama){panorama=false;walkView.textContent='Panorama';walkView.setAttribute('aria-pressed','false')}
@@ -1178,7 +1242,7 @@ walkHud.querySelectorAll('[data-walk]').forEach(button=>{
 function addCol(g,lx,lz,r,h){const v=new V3(lx,0,lz);g.localToWorld(v);COLS.push({x:v.x,z:v.z,r,y0:v.y-1,y1:v.y+h})}
 function buildBase(){
  const j=(BI+5)%PN,j0=(BI-5+PN)%PN;BASE.t.set(PX[j]-PX[j0],0,PZ[j]-PZ[j0]).normalize();BASE.n.set(-BASE.t.z,0,BASE.t.x);
- const g=new THREE.Group();g.position.set(BASE.x,BASE.y,BASE.z);g.rotation.y=Math.atan2(-BASE.t.x,-BASE.t.z);scene.add(g);g.updateMatrixWorld();buildWalkDeck(g);
+ const g=new THREE.Group();g.position.set(BASE.x,BASE.y,BASE.z);g.rotation.y=Math.atan2(-BASE.t.x,-BASE.t.z);scene.add(g);g.updateMatrixWorld();buildWalkDeck(g);homeWalk=g;buildWindStation();
  const conc=M_(0x6d737a,.92,.05),metal=M_(0x3b4249,.55,.55),white=M_(0xd8dce0,.45,.15),dark=M_(0x16191c,.6,.4),glass=M_(0x0b1218,.05,.9),orange=M_(0x8a5a2e,.7,.3),teal=M_(0x47575c,.7,.3);
  const amb=glowB(new THREE.Color(3.2,1.9,.5)),warm=glowB(new THREE.Color(4,3.4,2.6)),red=glowB(new THREE.Color(5,.3,.2)),mark=glowB(new THREE.Color(.85,.87,.9));
  const add=(geo,mat,x,y,z,ry=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;g.add(m);return m};
@@ -1379,7 +1443,7 @@ function onKill(e){if(!cur)return;const st=cur.m.steps[cur.si];if(!st)return;
  else if(st.k==='nest'){if(e.type==='gen'&&!ENEMIES.some(x=>x.alive&&x.type==='gen')){const c=ENEMIES.find(x=>x.alive&&x.type==='core');if(c){c.inv=false;toast('Der Schild des Kerns ist gefallen',2200)}}
   if(e.type==='core'){NEST.done=true;NEST.active=false;save.nest=1;persist();for(let i=0;i<6;i++)setTimeout(()=>{explode(_e1.set(NEST.c.x+(Math.random()-.5)*40,NEST.c.y+(Math.random()-.5)*30,NEST.c.z+(Math.random()-.5)*40));boom(1)},i*250);toast('Nest zerstört',2600);nextStep()}}}
 const _ob=new V3();
-function objective(){if(expedition.phase==='moon')return courier.objective;if(expedition.phase&&expedition.relay==='open')return {p:relayFlare.position,l:'Talstation'};if(expedition.phase)return expedition.phase==='out'?{p:probeMesh.position,l:'Sondensignal'}:{p:surveyPoint.set(BASE.x,BASE.y+2,BASE.z),l:'Horst'};if(race){const g=gates[ng];return{p:g.c,l:''}}if(!cur)return{p:_ob.set(BASE.x,BASE.y+2,BASE.z),l:'Horst'};const st=cur.m.steps[cur.si];if(!st)return null;
+function objective(){if(expedition.phase==='free')return {p:routePoint.copy(routeWind?windDeck.position:homeWalk.position),l:routeWind?'Windwarte':'Horst'};if(expedition.phase==='moon')return courier.objective;if(expedition.phase&&expedition.relay==='open')return {p:relayFlare.position,l:'Talstation'};if(expedition.phase)return expedition.phase==='out'?{p:probeMesh.position,l:'Sondensignal'}:{p:surveyPoint.set(BASE.x,BASE.y+2,BASE.z),l:'Horst'};if(race){const g=gates[ng];return{p:g.c,l:''}}if(!cur)return{p:_ob.set(BASE.x,BASE.y+2,BASE.z),l:'Horst'};const st=cur.m.steps[cur.si];if(!st)return null;
  if(st.k==='scan')return{p:RELAYS[st.r].p,l:'Relais '+RELAYS[st.r].name};
  if(st.k==='land')return{p:_ob.set(BASE.x,BASE.y+2,BASE.z),l:'Horst'};
  if(st.k==='destroy'){const F=FACT[st.f];return{p:F.core&&F.core.alive?F.core.p:_ob.set(F.x,F.y+20,F.z),l:'Fabrik '+F.name}}
@@ -1389,8 +1453,11 @@ function objText(){if(race)return(running?'Tor ':'Start: Tor ')+(ng+1)+'/'+NG+' 
  if(st.k==='scan')return'Scanne Relais '+RELAYS[st.r].name+' im Schwebeflug';if(st.k==='kill')return'Zerstöre Drohnen '+cur.cnt+'/'+st.n;if(st.k==='collect')return'Birg Fracht '+cur.cnt+'/'+st.n;if(st.k==='land')return ship.kind==='jet'?'Landeanflug Horst: unter 300 m, unter 540 km/h':'Lande auf dem Pad am Horst';if(st.k==='destroy')return'Zerstöre Fabrik '+FACT[st.f].name;if(st.k==='mother'){const em=ENEMIES.filter(e=>e.alive&&e.type==='emit').length,ba=ENEMIES.filter(e=>e.alive&&e.type==='bay').length;return em?'Schildemitter zerstören · '+em+' übrig':ba?'Hangars zerstören · '+ba+' übrig':'Zerstöre den Reaktor'}
  const g=ENEMIES.filter(e=>e.alive&&e.type==='gen').length;return g?'Generatoren zerstören · '+g+' übrig':'Zerstöre den Nestkern'}
 let dockT=0;
-function updDock(dt){if((expedition.phase&&expedition.phase!=='free')||race||!ship.alive||dockCool>0){dockT=0;return}const d=Math.hypot(ship.p.x-BASE.x,ship.p.z-BASE.z);if(ship.kind==='jet'?d<700&&ship.agl<300&&ship.v.length()<150&&!ship.entry:d<14&&ship.agl<1.8&&ship.v.length()<3.5){dockT+=dt;if(dockT>.8){dockT=0;dock()}}else dockT=0}
-function dock(){if(expedition.phase==='free'){returnToDeck();toast('Horst · Ranger geparkt',2200);return}if(ship.kind==='jet'){placeAt(BI,false);ship.fuel=JETFUEL}state='hangar';ship.v.set(0,0,0);ship.w.set(0,0,0);ship.hull=1;pc.shield=ST.shMax;pc.msl=ST.mslMax;pc.flares=6;pc.heat=0;pc.over=false;let msg='Repariert und aufmunitioniert.';
+function updDock(dt){
+ if(guiding)return;
+ if(expedition.phase==='free'&&dockCool<=0&&ship.alive&&Math.hypot(ship.p.x-windDeck.position.x,ship.p.z-windDeck.position.z)<12&&Math.abs(ship.p.y-windDeck.position.y-.95)<.9&&ship.v.length()<3.5){landFree(true);return}
+ if((expedition.phase&&expedition.phase!=='free')||race||!ship.alive||dockCool>0){dockT=0;return}const d=Math.hypot(ship.p.x-BASE.x,ship.p.z-BASE.z);if(ship.kind==='jet'?d<700&&ship.agl<300&&ship.v.length()<150&&!ship.entry:d<14&&ship.agl<1.8&&ship.v.length()<3.5){dockT+=dt;if(dockT>.8){dockT=0;dock()}}else dockT=0}
+function dock(){if(expedition.phase==='free'){landFree(false);return}if(ship.kind==='jet'){placeAt(BI,false);ship.fuel=JETFUEL}state='hangar';ship.v.set(0,0,0);ship.w.set(0,0,0);ship.hull=1;pc.shield=ST.shMax;pc.msl=ST.mslMax;pc.flares=6;pc.heat=0;pc.over=false;let msg='Repariert und aufmunitioniert.';
  if(cur){const st=cur.m.steps[cur.si];if(st&&st.k==='land'){const m=cur.m;gainXP(m.xp);save.scrap+=m.scrap;msg='Mission „'+m.t+'“ abgeschlossen: +'+m.xp+' XP, +'+m.scrap+' Schrott.';save.mi++;contract=null;cur=null;sfxLevel(1)}}
  persist();openHangar(msg)}
 
@@ -1445,10 +1512,10 @@ const pitchPref=$('pitchPref');
 function showPitchPref(){pitchPref.textContent=positivePitch?"An":"Aus";pitchPref.setAttribute("aria-pressed",String(positivePitch));$("pitchKeyText").textContent=positivePitch?"Nase hoch / runter":"Nase runter / hoch";$("pitchHelp").textContent=positivePitch?"Nicken (↑ = Nase hoch) und Rollen":"Nicken (↑ = Nase runter) und Rollen"}
 pitchPref.onclick=()=>{positivePitch=!positivePitch;store.set("klamm-arrow-up-climb",positivePitch?"1":"0");showPitchPref()};showPitchPref();
 addEventListener('keydown',e=>{if(state==='warp'){warpKeydown(e);return}if(e.repeat)return;K[e.code]=true;
- if(state==='walk'){if(e.code==='KeyE')boardSurvey();if(e.code==='Escape')stopWalk();if(e.code==='Escape'||e.code.startsWith('Arrow'))e.preventDefault();return}
+ if(state==='walk'){if(e.code==='KeyE'){if(!$('windRead').hidden)$('windRead').click();else boardSurvey()}if(e.code==='Escape')stopWalk();if(e.code==='Escape'||e.code.startsWith('Arrow'))e.preventDefault();return}
  if(state==='map'&&(e.code==='KeyN'||e.code==='Escape')){closeMap();return}
  if(state!=='fly'&&state!=='pause')return;
- if(e.code==='KeyC')cycleCam();else if(e.code==='KeyM')cycleMode();else if(e.code==='KeyN')openMap();else if(e.code==='KeyG'&&state==='fly'&&COMBAT&&ship.alive)fireNuke();else if(e.code==='KeyX'&&state==='fly'&&ship.alive)fireFlares();else if(e.code==='KeyR'&&state==='fly'&&race)respawn();else if(e.code==='Escape'||e.code==='KeyP')state==='fly'?pause():resume();
+ if(e.code==='KeyE'&&expedition.phase==='free')toggleWindGuide();else if(e.code==='KeyC')cycleCam();else if(e.code==='KeyM')cycleMode();else if(e.code==='KeyN')openMap();else if(e.code==='KeyG'&&state==='fly'&&COMBAT&&ship.alive)fireNuke();else if(e.code==='KeyX'&&state==='fly'&&ship.alive)fireFlares();else if(e.code==='KeyR'&&state==='fly'&&race)respawn();else if(e.code==='Escape'||e.code==='KeyP')state==='fly'?pause():resume();
  if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()});
 addEventListener('keyup',e=>{K[e.code]=false;if(state==='warp')warpKeyboard.delete(e.code)});
 addEventListener('blur',()=>{for(const k in K)K[k]=false;if(state==='warp')resetWarpInput();if(state==='walk')walkHeld.clear();if(state==='fly')pause()});
@@ -1971,7 +2038,7 @@ function drawMap(ctx,c,big){const[W,H,d]=fitCanvas(c);ctx.setTransform(d,0,0,d,0
   for(let i=BI;i<=probeIndex;i+=1){if(i===BI)ctx.moveTo(X(PX[i]),X(PZ[i]));else ctx.lineTo(X(PX[i]),X(PZ[i]))}ctx.stroke();
   lab('Horst',X(BASE.x),X(BASE.z)-8*s,'#fff');
   if(expedition.relay==='open')lab('Talstation',X(relayFlare.position.x),X(relayFlare.position.z)-8*s,'#83edff');
-  lab('Sonde',X(PX[probeIndex]),X(PZ[probeIndex])-8*s,'#ffc386');}else lab('Horst',X(BASE.x),X(BASE.z)-8*s,'#fff');
+  lab('Sonde',X(PX[probeIndex]),X(PZ[probeIndex])-8*s,'#ffc386');}else{lab('Horst',X(BASE.x),X(BASE.z)-8*s,'#fff');ctx.fillStyle='#81e0c8';ctx.fillRect(X(windDeck.position.x)-2*s,X(windDeck.position.z)-2*s,4*s,4*s);lab('Windwarte',X(windDeck.position.x),X(windDeck.position.z)-8*s,'#81e0c8')}
  }else if(race){gates.forEach((g,k)=>{ctx.fillStyle=k===ng?'#f3a83b':'rgba(243,168,59,.4)';ctx.beginPath();ctx.arc(X(g.c.x),X(g.c.z),(k===ng?3.6:2)*s,0,7);ctx.fill()})}
  else{ctx.fillStyle='#fff';ctx.fillRect(X(BASE.x)-3*s,X(BASE.z)-3*s,6*s,6*s);lab('Horst',X(BASE.x),X(BASE.z)-9*s,'#fff');
   for(const r of RELAYS){const x=X(r.p.x),y=X(r.p.z);ctx.fillStyle=r.active?'#f3a83b':'rgba(238,242,245,.7)';ctx.beginPath();ctx.moveTo(x,y-4*s);ctx.lineTo(x+4*s,y);ctx.lineTo(x,y+4*s);ctx.lineTo(x-4*s,y);ctx.fill();lab('Relais '+r.name,x,y-8*s,ctx.fillStyle)}
@@ -2021,7 +2088,7 @@ function hud(dt){
  const htb=$('ht').firstChild;htb.style.width=(pc.heat*100).toFixed(0)+'%';htb.style.background=pc.over?'#ff3a2a':'';$('ms').textContent='Raketen '+pc.msl+'/'+ST.mslMax+' · Flares '+pc.flares+(save.nukes?' · A '+save.nukes:'');
  $('xp').firstChild.style.width=(save.xp/need(save.lvl)*100).toFixed(1)+'%';$('lv').textContent='Lv '+save.lvl;
  if(courier?.phase==='descent'||courier?.phase==='landed'){$('alt').textContent=Math.max(0,Math.round(ship.agl-1.35));$('altL').textContent='m bis Feld'}
- $('moonReturn').hidden=courier?.phase!=='landed';$('mtit').textContent=expedition.phase==='moon'?'Mondkurier':expedition.phase==='free'?'Freiflug':expedition.phase?'Das verlorene Signal':race?'Zeitfahren':cur?cur.m.t:'Freiflug';$('mobj').textContent=expedition.phase?surveyHint():race?objText():cur?objText():'Lande am Horst für die nächste Mission';$('tm').textContent=race?fmt(running?tt-lapT0+pen:0):'';
+ $('windNav').hidden=expedition.phase!=='free';$('windNav').textContent=guiding?'Anflug abbrechen':'Anflughilfe · '+(routeWind?'Windwarte':'Horst');$('moonReturn').hidden=courier?.phase!=='landed';$('mtit').textContent=expedition.phase==='moon'?'Mondkurier':expedition.phase==='free'?'Freiflug':expedition.phase?'Das verlorene Signal':race?'Zeitfahren':cur?cur.m.t:'Freiflug';$('mobj').textContent=expedition.phase?surveyHint():race?objText():cur?objText():'Lande am Horst für die nächste Mission';$('tm').textContent=race?fmt(running?tt-lapT0+pen:0):'';
  drawMap(mx,mapC,false)}
 
 /* ---------- State, menu, hangar ---------- */
@@ -2061,7 +2128,7 @@ function finishRelay(own){
 $('handoff').onclick=()=>finishRelay(false);
 function surveyHint(){if(expedition.phase==='moon')return courier.hint();
  const e=expedition;
- if(e.phase==='free')return 'Erkunde die Klamm · Landeplatz am Horst';
+ if(e.phase==='free')return (routeWind?'Windwarte':'Horst')+(guiding?' · Anflughilfe aktiv':' · langsam auf dem Ring aufsetzen');
  if(e.phase==='landing')return 'Landeanflug';
  if(e.phase==='home')return 'Mit Juna zum Horst';
  if(e.relay==='open')return e.index>=relayIndex-1?(e.offset<12?'Talstation · rechts zur blauen Bake':e.offset>22?'Talstation · links zur blauen Bake':'Talstation · Verbindung '+Math.floor(e.link*100)+' %'):'Talstation voraus · rechts zur blauen Bake';
@@ -2075,7 +2142,7 @@ function radio(line, notes){
 let courier;
 $('moonChoice').onclick=()=>{expedition.moon=!expedition.moon;walkStep(0);toast(expedition.moon?'Forschungsflug angenommen · zum Ranger':'Forschungsflug abgelegt',2200)};
 $('moonReturn').onclick=()=>courier?.depart();
-function startCampaign(){courier?.end();document.body.classList.remove('moonFlight');expedition.moon=false;
+function startCampaign(){selectDeck(false);routeWind=true;guiding=false;courier?.end();document.body.classList.remove('moonFlight');expedition.moon=false;
  initAudio();resumeAC();clearEnemies();cur=null;race=false;COMBAT=false;
  document.body.classList.remove('race','fly');document.body.classList.add('survey');
  for(const g of gates)g.m.visible=false;
@@ -2123,7 +2190,7 @@ function boardSurvey(){
   document.body.classList.add('moonFlight');probeMesh.visible=relayFlare.visible=false;
   enterFly();radio('Bring die Messkapsel vom Mondfeld zum Horst. Der Funkring öffnet den Transfer.',[330,494]);return;
  }
- if(!expedition.contract){
+ if(atWind||!expedition.contract){
   expedition.phase='free';document.body.classList.add('rangerFree');dockCool=4;ship.thr=HOV;ship.v.y=4;
   cp.copy(walkEye);cl.copy(walkFocus);enterFly();toast('Freiflug · W/S oder linker Stick für die Höhe. Am Horst weich aufsetzen.',3600);return;
  }
