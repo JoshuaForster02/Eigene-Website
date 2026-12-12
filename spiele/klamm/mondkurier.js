@@ -266,11 +266,47 @@ export function createMoonCourier(scene, home, ground, ctx = {}) {
   }
   function approach(w, target, rate) { for (const k of ['x', 'y', 'z']) { const d = target[k] - w[k]; w[k] += clamp(d, -rate, rate); } }
 
+  // Arcade landing in the assisted game mode. Move across the displayed
+  // landing area first, then lower the prop straight onto the deck.
+  function arcadeLanding(dt, ship) {
+    const moon = phase === 'descent';
+    const deck = moon ? padC : home;
+    const deckHeight = groundAt(deck.x, deck.z) + CLEAR;
+    const dx = deck.x - P.x, dz = deck.z - P.z;
+    const distance = Math.hypot(dx, dz);
+    const fraction = distance ? Math.min(1, dt * 12 / distance) : 0;
+    Vv.set(dx * fraction / dt, 0, dz * fraction / dt);
+    P.x += dx * fraction;
+    P.z += dz * fraction;
+    Qs.slerp(levelQuat(), Math.min(1, dt * 4));
+    W.set(0, 0, 0);
+    const height = P.y - deckHeight;
+    if (distance > 0.05) {
+      assistInfo = 'Richtet den Ranger über dem Landefeld aus';
+    } else {
+      const speed = Math.min(58, Math.max(1, height * 0.45));
+      Vv.y = -Math.min(Math.max(0, height) / dt, speed);
+      P.y += Vv.y * dt;
+      assistInfo = 'Setzt den Ranger senkrecht ab';
+    }
+    th = P.y > deckHeight ? (moon ? stats.moonHover : stats.hover) : 0;
+    if (distance <= 0.05 && P.y <= deckHeight + 0.02) {
+      P.set(deck.x, deckHeight, deck.z);
+      Vv.set(0, 0, 0);
+      say('touch', '0');
+      if (!moon) { say('home', 'Landung am Horst bestätigt'); publish(ship, dt); return true; }
+      phase = 'landed'; capsule = 0; ready = false; say('leg', 'landed');
+    }
+    publish(ship, dt);
+    return false;
+  }
+
   function tick(dt, input, ship) {
     if (!phase) return false;
     shotT += dt;
     if (crashLock > 0) { crashLock -= dt; if (crashLock <= 0) retryLeg(); publish(ship, dt); return false; }
     warnT = Math.max(0, warnT - dt); if (!warnT) warn = '';
+    if (mode === 2 && (phase === 'descent' || phase === 'descentEarth')) return arcadeLanding(dt, ship);
     const haveE = energy > .5, effMode = haveE ? mode : Math.min(mode, 1);
     const alpha = stats.torque * (haveE ? 1 : .15), wmax = 1.25;
     const boost = !!input.boost;
@@ -482,11 +518,11 @@ export function createMoonCourier(scene, home, ground, ctx = {}) {
     const hv = (phase === 'ascent' ? stats.hover : onMoon() ? stats.moonHover : stats.hover) * 100;
     if (phase === 'ascent') return resting && !armed ? (assist ? 'Startbereit · W oder linker Stick hoch gibt Schub, der Assistent steigt selbst' : 'Startbereit · Schub über ' + hv.toFixed(0) + '% hebt ab (Schwebepunkt)') : assist ? 'Aufstieg zum Orbitaltor · Sticks steuern die Seitwärtsfahrt' : 'Aufstieg · Nase halten, Schub über ' + hv.toFixed(0) + '% zum Steigen';
     if (phase === 'transfer') return assist ? 'Transferautomatik · ' + (assistInfo || 'Gleitflug') : 'Transfer · Nase aufs Ziel, Schub geben; zum Bremsen Nase drehen';
-    if (phase === 'descent') return assist ? 'Landehilfe aktiv · ' + assistInfo + ' · Ring anpeilen' : 'Mondanflug · Sinkrate unter ' + stats.vmax.toFixed(1) + ' m/s halten, Schwebepunkt ' + hv.toFixed(0) + '%';
+    if (phase === 'descent') return assist ? 'Landehilfe aktiv · ' + assistInfo + ' · M für manuelle Kontrolle' : 'Mondanflug · Sinkrate unter ' + stats.vmax.toFixed(1) + ' m/s halten, Schwebepunkt ' + hv.toFixed(0) + '%';
     if (phase === 'landed') return ready ? 'Mondlandung · Messkapsel an Bord · Schub oder „Heimkehren“' : 'Mondlandung · Messkapsel wird verladen …';
     if (phase === 'ascentMoon') return resting && !armed ? 'Mondstart · Schub geben' : 'Mondstart · aufsteigen auf ' + MOON_ORB_H + ' m';
     if (phase === 'transferBack') return assist ? 'Heimflug-Automatik · ' + (assistInfo || 'Gleitflug') : 'Heimflug · Nase zur Erde, Schub, rechtzeitig bremsen';
-    return assist ? 'Landehilfe aktiv · ' + assistInfo + ' · zur Plattform' : 'Landeanflug · Sinkrate unter ' + stats.vmax.toFixed(1) + ' m/s';
+    return assist ? 'Landehilfe aktiv · ' + assistInfo + ' · M für manuelle Kontrolle' : 'Landeanflug · Sinkrate unter ' + stats.vmax.toFixed(1) + ' m/s';
   }
   function objective() {
     if (phase === 'ascent') return { p: orbitE, l: 'Orbitaltor' };
