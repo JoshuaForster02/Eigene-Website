@@ -1,8 +1,8 @@
 /* Spots ohne Netz: Seite und Daten zuerst aus dem Netz, Kartenkacheln zuerst aus dem Speicher */
-const V='spots-seite-4',KARTE='spots-karte-1',LAUF='spots-lauf-1';
-const SCHALE=['./','style.css','app.js','gelaende.js','jetzt.js','plan.js','tour.js','gemein.js','offline.js','gemein.json','spots.json','cams.json','wege.json','orte.json','manifest.webmanifest','icon.svg','icon-180.png','icon-512.png','vendor/maplibre-gl.js','vendor/maplibre-gl.css'];
+const V='spots-seite-5',KARTE='spots-karte-1',LAUF='spots-lauf-1';
+const SCHALE=['./','style.css','app.js','gelaende.js','jetzt.js','plan.js','tour.js','gemein.js','lawine.js','offline.js','gemein.json','spots.json','cams.json','wege.json','orte.json','manifest.webmanifest','icon.svg','icon-180.png','icon-512.png','vendor/maplibre-gl.js','vendor/maplibre-gl.css'];
 const KACHEL=/^https:\/\/(tiles\.maps\.eox\.at|tiles\.mapterhorn\.com\/\d|tiles\.openfreemap\.org\/(planet\/.+|fonts\/)|wmtsod1\.bayernwolke\.de|tile\.waymarkedtrails\.org|gibs\.earthdata\.nasa\.gov\/wmts\/epsg3857\/best\/BlueMarble)/;
-const DATEN=/^https:\/\/(api\.met\.no|tiles\.mapterhorn\.com\/tilejson|tiles\.openfreemap\.org\/planet$|brouter\.de|routing\.openstreetmap\.de|hiking\.waymarkedtrails\.org\/api)/;
+const DATEN=/^https:\/\/(api\.met\.no|tiles\.mapterhorn\.com\/tilejson|tiles\.openfreemap\.org\/planet$|brouter\.de|routing\.openstreetmap\.de|hiking\.waymarkedtrails\.org\/api|static\.avalanche\.report\/)/;
 /* Die Kartenversion im Pfad wechselt wöchentlich, gespeicherte Kacheln sollen weiter passen */
 const name=u=>u.replace(/(openfreemap\.org\/planet\/)[^/]+\//,'$1v/');
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(V);await c.addAll(SCHALE.map(u=>new Request(u,{cache:'reload'})));const d=await(await fetch('vendor/dateien.json',{cache:'reload'})).json().catch(()=>[]);await Promise.allSettled(d.map(u=>c.add(u)));await self.skipWaiting()})()));
