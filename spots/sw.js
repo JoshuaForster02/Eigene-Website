@@ -1,5 +1,5 @@
 /* Spots ohne Netz: Seite und Daten zuerst aus dem Netz, Kartenkacheln zuerst aus dem Speicher */
-const V='spots-seite-2',KARTE='spots-karte-1',LAUF='spots-lauf-1';
+const V='spots-seite-3',KARTE='spots-karte-1',LAUF='spots-lauf-1';
 const SCHALE=['./','style.css','app.js','gelaende.js','jetzt.js','plan.js','tour.js','gemein.js','offline.js','gemein.json','spots.json','cams.json','wege.json','orte.json','manifest.webmanifest','icon.svg','icon-180.png','icon-512.png','vendor/maplibre-gl.js','vendor/maplibre-gl.css'];
 const KACHEL=/^https:\/\/(tiles\.maps\.eox\.at|tiles\.mapterhorn\.com\/\d|tiles\.openfreemap\.org\/(planet\/.+|fonts\/)|wmtsod1\.bayernwolke\.de|tile\.waymarkedtrails\.org|gibs\.earthdata\.nasa\.gov\/wmts\/epsg3857\/best\/BlueMarble)/;
 const DATEN=/^https:\/\/(api\.met\.no|tiles\.mapterhorn\.com\/tilejson|tiles\.openfreemap\.org\/planet$|brouter\.de|routing\.openstreetmap\.de|hiking\.waymarkedtrails\.org\/api)/;
